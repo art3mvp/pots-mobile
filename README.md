@@ -58,9 +58,9 @@ Every screen is a stateless composable that draws a state object, plus a view mo
 it (`Loading`, `Content` or `Error`) from the domain's repositories. Dependencies are wired with
 Koin in the `di` package, the only part of the app that knows the data layer.
 
-| Welcome | Home | Home, dark |
-| --- | --- | --- |
-| <img src="composeApp/src/androidHostTest/screenshots/welcome_light.png" width="220" alt="Welcome screen with the two account types"> | <img src="composeApp/src/androidHostTest/screenshots/home_pots_light.png" width="220" alt="Home screen with the total value and two pots"> | <img src="composeApp/src/androidHostTest/screenshots/home_pots_dark.png" width="220" alt="Home screen in the dark theme"> |
+| Welcome | Home | Create a pot | Pot | Pot, dark |
+| --- | --- | --- | --- | --- |
+| <img src="composeApp/src/androidHostTest/screenshots/welcome_light.png" width="200" alt="Welcome screen with the two account types"> | <img src="composeApp/src/androidHostTest/screenshots/home_pots_light.png" width="200" alt="Home screen with the total value and two pots"> | <img src="composeApp/src/androidHostTest/screenshots/create_pot_light.png" width="200" alt="Form to create a pot"> | <img src="composeApp/src/androidHostTest/screenshots/pot_detail_light.png" width="200" alt="Pot screen with value, investments and activity"> | <img src="composeApp/src/androidHostTest/screenshots/pot_detail_dark.png" width="200" alt="Pot screen in the dark theme"> |
 
 There is no sign-in yet. Opening the demo account generates a customer id on the device and stores
 it, with the account id, in a DataStore file; nothing else is kept on the device.
