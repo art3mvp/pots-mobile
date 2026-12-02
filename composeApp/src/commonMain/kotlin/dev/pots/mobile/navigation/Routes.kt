@@ -27,3 +27,11 @@ data class DepositRoute(
 data class InvestRoute(
     val potId: String,
 )
+
+/** First screen of the app while no account is open on the device. */
+@Serializable
+data object WelcomeRoute
+
+/** How the app looks and which backend it talks to. Reachable with and without an account. */
+@Serializable
+data object SettingsRoute

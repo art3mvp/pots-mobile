@@ -30,9 +30,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pots.mobile.designsystem.component.PotsCard
 import dev.pots.mobile.designsystem.component.PotsPrimaryButton
 import dev.pots.mobile.designsystem.component.PotsProgressBar
+import dev.pots.mobile.designsystem.component.PotsTextButton
 import dev.pots.mobile.designsystem.component.RiskNotice
 import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.resources.Res
+import dev.pots.mobile.resources.action_settings
 import dev.pots.mobile.resources.home_create_first_pot
 import dev.pots.mobile.resources.home_create_pot
 import dev.pots.mobile.resources.home_empty_body
@@ -52,11 +54,18 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HomeRoute(
     onCreatePot: () -> Unit,
     onOpenPot: (PotId) -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
-    HomeScreen(state = state, onRetry = viewModel::refresh, onCreatePot = onCreatePot, onOpenPot = onOpenPot)
+    HomeScreen(
+        state = state,
+        onRetry = viewModel::refresh,
+        onCreatePot = onCreatePot,
+        onOpenPot = onOpenPot,
+        onOpenSettings = onOpenSettings,
+    )
 }
 
 /** The account at a glance: what it is worth in total, and every pot with its progress. */
@@ -66,12 +75,19 @@ fun HomeScreen(
     onRetry: () -> Unit,
     onCreatePot: () -> Unit,
     onOpenPot: (PotId) -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    when (state) {
-        HomeUiState.Loading -> LoadingPanel(modifier.safeDrawingPadding())
-        is HomeUiState.Error -> FailurePanel(state.failure, onRetry, modifier.safeDrawingPadding())
-        is HomeUiState.Content -> HomeContent(state, onCreatePot, onOpenPot, modifier)
+    Column(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
+        // Above every state, so a backend that cannot be reached can still be changed.
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End) {
+            PotsTextButton(text = stringResource(Res.string.action_settings), onClick = onOpenSettings)
+        }
+        when (state) {
+            HomeUiState.Loading -> LoadingPanel()
+            is HomeUiState.Error -> FailurePanel(state.failure, onRetry)
+            is HomeUiState.Content -> HomeContent(state, onCreatePot, onOpenPot)
+        }
     }
 }
 
@@ -83,8 +99,8 @@ private fun HomeContent(
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxSize().safeDrawingPadding(),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 32.dp),
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "header") { HomeHeader(state) }

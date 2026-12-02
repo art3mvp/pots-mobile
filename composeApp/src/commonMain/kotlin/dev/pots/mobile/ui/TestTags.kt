@@ -9,4 +9,5 @@ object TestTags {
     const val POT_GOAL = "pot-goal"
     const val DEPOSIT_AMOUNT = "deposit-amount"
     const val ORDER_QUANTITY = "order-quantity"
+    const val BACKEND_URL = "backend-url"
 }

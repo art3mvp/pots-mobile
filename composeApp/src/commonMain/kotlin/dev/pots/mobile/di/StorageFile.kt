@@ -1,13 +1,13 @@
 package dev.pots.mobile.di
 
 /**
- * Where a platform keeps the session file.
+ * Where a platform keeps the file with what the app remembers: the session and the settings.
  *
  * @property path absolute path; the file name must end in `.preferences_pb`.
  */
-class SessionFile(
+class StorageFile(
     val path: String,
 )
 
-/** Name of the session file on every platform. */
-internal const val SESSION_FILE_NAME = "session.preferences_pb"
+/** Name of that file on every platform. */
+internal const val STORAGE_FILE_NAME = "pots.preferences_pb"
