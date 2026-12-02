@@ -19,4 +19,7 @@ interface OrderRepository {
     ): Order
 
     suspend fun order(id: OrderId): Order
+
+    /** The orders of a pot, newest first; empty if it has none. */
+    suspend fun orders(potId: PotId): List<Order>
 }

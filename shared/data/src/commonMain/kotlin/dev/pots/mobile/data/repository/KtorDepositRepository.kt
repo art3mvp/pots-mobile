@@ -47,6 +47,11 @@ class KtorDepositRepository(
             client.get("v1/pots/${potId.value}/deposits/${id.value}").body<DepositDto>().toDomain()
         }
 
+    override suspend fun deposits(potId: PotId): List<Deposit> =
+        backendCall {
+            client.get("v1/pots/${potId.value}/deposits").body<List<DepositDto>>().map { it.toDomain() }
+        }
+
     /**
      * The ledger service learns about a deposit from an event, a moment after the deposit was
      * requested. Until then it answers 404, which here means "not yet", not an error.

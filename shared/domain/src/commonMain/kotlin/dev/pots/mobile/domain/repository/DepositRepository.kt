@@ -21,6 +21,9 @@ interface DepositRepository {
         id: DepositId,
     ): Deposit
 
+    /** The deposits of a pot, newest first. */
+    suspend fun deposits(potId: PotId): List<Deposit>
+
     /** The bank payment of a deposit, or null while the backend has not created it yet. */
     suspend fun payment(depositId: DepositId): Payment?
 }
