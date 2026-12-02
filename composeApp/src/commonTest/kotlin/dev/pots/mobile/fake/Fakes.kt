@@ -7,9 +7,11 @@ import dev.pots.mobile.domain.model.AccountType
 import dev.pots.mobile.domain.model.CustomerId
 import dev.pots.mobile.domain.model.Deposit
 import dev.pots.mobile.domain.model.DepositId
+import dev.pots.mobile.domain.model.DepositStatus
 import dev.pots.mobile.domain.model.IdempotencyKey
 import dev.pots.mobile.domain.model.Instrument
 import dev.pots.mobile.domain.model.InvestmentStyle
+import dev.pots.mobile.domain.model.IsaAllowance
 import dev.pots.mobile.domain.model.Order
 import dev.pots.mobile.domain.model.OrderId
 import dev.pots.mobile.domain.model.OrderSide
@@ -21,6 +23,7 @@ import dev.pots.mobile.domain.model.Session
 import dev.pots.mobile.domain.money.Decimal
 import dev.pots.mobile.domain.money.Money
 import dev.pots.mobile.domain.repository.AccountRepository
+import dev.pots.mobile.domain.repository.BankSandbox
 import dev.pots.mobile.domain.repository.DepositRepository
 import dev.pots.mobile.domain.repository.InstrumentRepository
 import dev.pots.mobile.domain.repository.OrderRepository
@@ -65,6 +68,9 @@ class FakeAccountRepository(
     val pots = mutableListOf<Pot>()
     val openAccountCalls = mutableListOf<OpenAccountCall>()
 
+    /** What [isaAllowance] answers; null means the account has none. */
+    var allowance: IsaAllowance? = null
+
     /** The key of every call to [createPot], in order. */
     val createPotKeys = mutableListOf<IdempotencyKey>()
 
@@ -87,6 +93,11 @@ class FakeAccountRepository(
     override suspend fun accounts(customerId: CustomerId): List<Account> {
         failIfAsked()
         return accounts.filter { it.customerId == customerId }
+    }
+
+    override suspend fun isaAllowance(accountId: AccountId): IsaAllowance {
+        failIfAsked()
+        return allowance ?: throw BackendException.NotFound("Account $accountId has no ISA allowance")
     }
 
     override suspend fun createPot(
@@ -133,18 +144,47 @@ class FakePortfolioRepository(
     ): Money = portfolio(potId).cashIn(currency)
 }
 
-/** Deposits kept in memory, newest first. */
+/** One call to [FakeDepositRepository.requestDeposit]. */
+data class RequestDepositCall(
+    val potId: PotId,
+    val amount: Money,
+    val key: IdempotencyKey,
+)
+
+/**
+ * Deposits kept in memory, newest first.
+ *
+ * @property failure thrown by every call while it is not null.
+ * @property requestFailure thrown only by [requestDeposit] while it is not null.
+ */
 class FakeDepositRepository(
     var failure: BackendException? = null,
+    var requestFailure: BackendException? = null,
 ) : DepositRepository {
     val deposits = mutableListOf<Deposit>()
     val payments = mutableMapOf<DepositId, Payment>()
+    val requestCalls = mutableListOf<RequestDepositCall>()
 
     override suspend fun requestDeposit(
         potId: PotId,
         amount: Money,
         key: IdempotencyKey,
-    ): Deposit = throw BackendException.Unexpected("Not used by this test")
+    ): Deposit {
+        requestCalls += RequestDepositCall(potId, amount, key)
+        failure?.let { throw it }
+        requestFailure?.let { throw it }
+        val deposit =
+            Deposit(
+                id = DepositId("deposit-${deposits.size + 1}"),
+                accountId = AccountId("a1"),
+                potId = potId,
+                amount = amount,
+                taxYear = "2026/27",
+                status = DepositStatus.REQUESTED,
+            )
+        deposits.add(0, deposit)
+        return deposit
+    }
 
     override suspend fun deposit(
         potId: PotId,
@@ -162,6 +202,36 @@ class FakeDepositRepository(
     override suspend fun payment(depositId: DepositId): Payment? {
         failure?.let { throw it }
         return payments[depositId]
+    }
+
+    /** Moves a deposit to [status], as the backend does when the bank answers. */
+    fun complete(
+        id: DepositId,
+        status: DepositStatus,
+    ) {
+        deposits.replaceAll { if (it.id == id) it.copy(status = status) else it }
+    }
+}
+
+/**
+ * The simulated bank: remembers what was approved and rejected.
+ *
+ * @property failure thrown by every call while it is not null.
+ */
+class FakeBankSandbox(
+    var failure: BackendException? = null,
+) : BankSandbox {
+    val authorised = mutableListOf<String>()
+    val rejected = mutableListOf<String>()
+
+    override suspend fun authorise(consentId: String) {
+        failure?.let { throw it }
+        authorised += consentId
+    }
+
+    override suspend fun reject(consentId: String) {
+        failure?.let { throw it }
+        rejected += consentId
     }
 }
 

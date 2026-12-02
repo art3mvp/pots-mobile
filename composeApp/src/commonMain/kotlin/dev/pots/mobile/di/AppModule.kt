@@ -13,6 +13,7 @@ import dev.pots.mobile.domain.repository.OrderRepository
 import dev.pots.mobile.domain.repository.PortfolioRepository
 import dev.pots.mobile.domain.repository.SessionRepository
 import dev.pots.mobile.feature.createpot.CreatePotViewModel
+import dev.pots.mobile.feature.deposit.DepositViewModel
 import dev.pots.mobile.feature.home.HomeViewModel
 import dev.pots.mobile.feature.potdetail.PotDetailViewModel
 import dev.pots.mobile.feature.welcome.WelcomeViewModel
@@ -51,6 +52,7 @@ val viewModelModule: Module =
         viewModel { HomeViewModel(get(), get(), get()) }
         viewModel { CreatePotViewModel(get(), get()) }
         viewModel { (potId: PotId) -> PotDetailViewModel(potId, get(), get(), get(), get(), get(), get()) }
+        viewModel { (potId: PotId) -> DepositViewModel(potId, get(), get(), get(), get()) }
     }
 
 /**

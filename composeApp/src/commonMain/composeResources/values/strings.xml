@@ -68,4 +68,27 @@
     <string name="order_status_aggregated">Sent to the market</string>
     <string name="order_status_filled">Completed</string>
     <string name="order_status_rejected">Not executed</string>
+    <string name="deposit_title">Add money</string>
+    <string name="deposit_amount_label">How much do you want to pay in?</string>
+    <string name="deposit_amount_invalid">Enter an amount greater than zero, like 250 or 250.50.</string>
+    <string name="deposit_amount_over_allowance">That is more than your ISA allowance has left.</string>
+    <string name="deposit_allowance_remaining">You can still pay in %1$s this tax year (%2$s).</string>
+    <string name="deposit_continue">Continue to your bank</string>
+    <string name="deposit_bank_note">You approve the payment with your bank. Nothing is taken until you do.</string>
+    <string name="deposit_connecting_title">Contacting your bank</string>
+    <string name="deposit_connecting_body">We are setting up a payment of %1$s for you to approve.</string>
+    <string name="bank_name">Demo Bank</string>
+    <string name="bank_stand_in">In real life this step happens in the app of your bank.</string>
+    <string name="bank_request">Pots asks to take %1$s from your current account.</string>
+    <string name="bank_approve">Approve payment</string>
+    <string name="bank_decline">Decline</string>
+    <string name="deposit_tracking_title">Waiting for your money</string>
+    <string name="deposit_tracking_body">Your bank is sending %1$s. This usually takes a few seconds.</string>
+    <string name="deposit_settled_title">Money added</string>
+    <string name="deposit_settled_body">%1$s is in your pot as cash, ready to invest.</string>
+    <string name="deposit_failed_title">Payment did not go through</string>
+    <string name="deposit_failed_body">The payment of %1$s was declined. No money has left your bank.</string>
+    <string name="deposit_pending_title">Still on its way</string>
+    <string name="deposit_pending_body">Your payment of %1$s is taking longer than usual. You will see it on your pot when it arrives.</string>
+    <string name="deposit_done">Back to your pot</string>
 </resources>
