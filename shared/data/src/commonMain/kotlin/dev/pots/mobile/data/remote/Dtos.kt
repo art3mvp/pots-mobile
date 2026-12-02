@@ -105,6 +105,14 @@ internal data class PortfolioDto(
 
 /** The error body of the backend (RFC 9457 problem details). */
 @Serializable
+internal data class IsaAllowanceDto(
+    val taxYear: String,
+    val limit: MoneyDto,
+    val used: MoneyDto,
+    val remaining: MoneyDto,
+)
+
+@Serializable
 internal data class InstrumentDto(
     val isin: String,
     val name: String,
