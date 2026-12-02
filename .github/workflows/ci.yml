@@ -30,7 +30,7 @@ jobs:
       - name: Unit and screenshot tests
         run: >
           ./gradlew :shared:domain:jvmTest :shared:data:testAndroidHostTest
-          :designsystem:verifyRoborazziAndroidHostTest
+          :designsystem:verifyRoborazziAndroidHostTest :architecture-tests:test
       - name: Upload screenshot differences
         if: failure()
         uses: actions/upload-artifact@v4
