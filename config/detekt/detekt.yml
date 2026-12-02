@@ -18,3 +18,5 @@ complexity:
     thresholdInFiles: 20
   LongParameterList:
     ignoreAnnotated: ['Composable']
+    # A view model takes one repository per kind of data its screen shows.
+    constructorThreshold: 8

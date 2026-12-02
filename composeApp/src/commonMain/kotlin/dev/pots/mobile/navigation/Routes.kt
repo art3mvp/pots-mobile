@@ -15,3 +15,15 @@ data object CreatePotRoute
 data class PotDetailRoute(
     val potId: String,
 )
+
+/** Paying money into a pot. */
+@Serializable
+data class DepositRoute(
+    val potId: String,
+)
+
+/** Buying or selling for a pot. */
+@Serializable
+data class InvestRoute(
+    val potId: String,
+)

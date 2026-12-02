@@ -36,4 +36,36 @@
     <string name="coming_soon_title">Coming next</string>
     <string name="coming_soon_body">This screen arrives in the next step.</string>
     <string name="action_back">Back</string>
+
+    <string name="create_pot_title">Create a pot</string>
+    <string name="create_pot_name_label">What are you saving for?</string>
+    <string name="create_pot_name_blank">Give your pot a name.</string>
+    <string name="create_pot_goal_label">How much do you want to reach?</string>
+    <string name="create_pot_goal_invalid">Enter an amount greater than zero, like 2500 or 2500.50.</string>
+    <string name="create_pot_style_label">How should it be invested?</string>
+    <string name="style_cautious_description">Mostly bonds. Smaller ups and downs, lower expected growth.</string>
+    <string name="style_balanced_description">A mix of shares and bonds.</string>
+    <string name="style_adventurous_description">Mostly shares. Bigger ups and downs, higher expected growth.</string>
+    <string name="create_pot_submit">Create pot</string>
+
+    <string name="pot_value_label">Pot value</string>
+    <string name="pot_goal_progress">%1$d% of your %2$s goal</string>
+    <string name="pot_add_money">Add money</string>
+    <string name="pot_invest">Invest</string>
+    <string name="pot_cash_label">Cash to invest</string>
+    <string name="pot_holdings_title">Investments</string>
+    <string name="pot_holdings_empty">Nothing invested yet. Add money, then choose a fund.</string>
+    <string name="pot_holding_units">%1$s units</string>
+    <string name="pot_deposits_title">Money paid in</string>
+    <string name="pot_orders_title">Orders</string>
+    <string name="order_buy">Buy %1$s × %2$s</string>
+    <string name="order_sell">Sell %1$s × %2$s</string>
+    <string name="order_deals_on">Deals on %1$s</string>
+    <string name="deposit_status_requested">Waiting for your bank</string>
+    <string name="deposit_status_settled">Paid in</string>
+    <string name="deposit_status_failed">Did not go through</string>
+    <string name="order_status_accepted">Waiting for the dealing window</string>
+    <string name="order_status_aggregated">Sent to the market</string>
+    <string name="order_status_filled">Completed</string>
+    <string name="order_status_rejected">Not executed</string>
 </resources>
