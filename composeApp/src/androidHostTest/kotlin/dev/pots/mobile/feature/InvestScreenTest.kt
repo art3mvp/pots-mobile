@@ -4,7 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -16,6 +16,7 @@ import dev.pots.mobile.feature.invest.InvestScreen
 import dev.pots.mobile.feature.invest.InvestUiState
 import dev.pots.mobile.feature.invest.QuantityError
 import dev.pots.mobile.ui.Failure
+import dev.pots.mobile.ui.TestTags
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,7 +61,7 @@ class InvestScreenTest {
             .performScrollTo()
             .performClick()
         host.compose
-            .onNode(hasSetTextAction())
+            .onNodeWithTag(TestTags.ORDER_QUANTITY)
             .performScrollTo()
             .performTextInput("2.5")
         host.compose

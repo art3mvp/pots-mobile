@@ -132,6 +132,31 @@ compiles the shared Kotlin code through Gradle.
 ./gradlew iosSimulatorArm64Test                                      # unit tests on the iOS simulator (macOS only)
 ```
 
+### End-to-end flows
+
+The `maestro` folder holds [Maestro](https://maestro.mobile.dev) flows that drive the installed app
+against the real backend, the same on Android and iOS:
+
+| Flow | What it covers |
+| --- | --- |
+| `journey.yaml` | Open an account, create a pot, pay money in with the bank's approval, buy units of a fund and see the order complete. |
+| `declined-deposit.yaml` | A payment declined at the bank: the app says so and no money arrives. |
+
+```sh
+# in pots-platform
+deploy/run-local.sh start
+
+# in this repository, with one emulator or simulator running and the app installed on it
+maestro test maestro/journey.yaml maestro/declined-deposit.yaml
+```
+
+The flows find everything by the text a user reads; only the input boxes have ids. Each flow
+starts from a clean install state, so it opens its own account. An order normally waits for the
+14:00 dealing window: `journey.yaml` closes the window itself through the dealing service, then
+watches the pot screen pick the result up.
+
+They are not part of continuous integration, because they need the whole backend running.
+
 After an intended visual change, record new reference screenshots with
 `./gradlew :designsystem:recordRoborazziAndroidHostTest :composeApp:recordRoborazziAndroidHostTest`
 and commit them.

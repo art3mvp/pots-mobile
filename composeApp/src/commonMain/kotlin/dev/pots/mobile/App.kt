@@ -13,6 +13,7 @@ import dev.pots.mobile.feature.welcome.WelcomeRoute
 import dev.pots.mobile.navigation.PotsNavHost
 import dev.pots.mobile.session.AppViewModel
 import dev.pots.mobile.session.SessionState
+import dev.pots.mobile.ui.testTagsAsIds
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -23,7 +24,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App(viewModel: AppViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     PotsTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Surface(modifier = Modifier.fillMaxSize().testTagsAsIds(), color = MaterialTheme.colorScheme.background) {
             when (state) {
                 // Reading the session takes a few milliseconds: an empty background avoids a flash.
                 SessionState.Loading -> Box(Modifier.fillMaxSize())

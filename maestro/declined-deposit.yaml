@@ -1,0 +1,27 @@
+# A payment the customer declines at the bank: the app says so and no money arrives.
+#
+# Needs pots-platform running on this machine (deploy/run-local.sh start) and the app installed.
+appId: dev.pots.mobile
+tags:
+  - deposit
+---
+- runFlow: steps/open-account.yaml
+- runFlow: steps/create-pot.yaml
+
+- tapOn: "Add money"
+- tapOn:
+    id: "deposit-amount"
+- inputText: "250"
+- tapOn: "Continue to your bank"
+- extendedWaitUntil:
+    visible: "Decline"
+    timeout: 30000
+- tapOn: "Decline"
+- extendedWaitUntil:
+    visible: ".*Payment did not go through.*"
+    timeout: 30000
+- tapOn: "Back to your pot"
+# Nothing arrived: the pot is still worth nothing.
+- assertVisible: ".*£0\\.00.*"
+- scrollUntilVisible:
+    element: ".*Did not go through.*"

@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
 /**
@@ -17,6 +18,7 @@ import androidx.compose.ui.unit.dp
  *
  * @param error message shown under the field; the field is drawn in the error colour when not null.
  * @param prefix fixed text inside the box before the value, such as a currency symbol.
+ * @param testTag identifies the input box to UI tests, which cannot find an empty box by its text.
  */
 @Composable
 fun PotsTextField(
@@ -28,6 +30,7 @@ fun PotsTextField(
     prefix: String? = null,
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    testTag: String? = null,
 ) {
     Column(modifier = modifier) {
         Text(
@@ -38,7 +41,11 @@ fun PotsTextField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+                    .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
             enabled = enabled,
             isError = error != null,
             singleLine = true,

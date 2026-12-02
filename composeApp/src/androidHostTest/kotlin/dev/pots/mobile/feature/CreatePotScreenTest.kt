@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -13,6 +14,7 @@ import dev.pots.mobile.designsystem.theme.PotsTheme
 import dev.pots.mobile.domain.model.InvestmentStyle
 import dev.pots.mobile.feature.createpot.CreatePotScreen
 import dev.pots.mobile.feature.createpot.CreatePotUiState
+import dev.pots.mobile.ui.TestTags
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,14 +55,9 @@ class CreatePotScreenTest {
     fun typingReachesTheForm() {
         show()
 
-        // The two text fields have no text of their own yet, so they are found in order.
-        val fields =
-            host.compose.onAllNodes(
-                androidx.compose.ui.test
-                    .hasSetTextAction(),
-            )
-        fields[0].performTextInput("Japan trip")
-        fields[1].performTextInput("4000")
+        // An empty input box has no text to find it by, so each has a tag; the end-to-end flows use them too.
+        host.compose.onNodeWithTag(TestTags.POT_NAME).performTextInput("Japan trip")
+        host.compose.onNodeWithTag(TestTags.POT_GOAL).performTextInput("4000")
 
         assertEquals("Japan trip", state.name)
         assertEquals("4000", state.goal)
