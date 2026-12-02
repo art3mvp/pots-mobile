@@ -115,6 +115,32 @@ There is no sign-in yet. Opening the demo account generates a customer id on the
 it, with the account id, in a DataStore file. The same file holds the settings; nothing else is
 kept on the device. An account lives on one backend, so changing the backend also forgets it.
 
+## Accessibility
+
+- Every text and background pair of the palette meets WCAG AA contrast, checked by a test.
+- Headings are marked as headings, a pot on the home screen is read as one sentence, and results
+  that appear by themselves (an error, an estimate, the end of a deposit) are announced.
+- An input box is named by its label and says its error to a screen reader.
+- Everything that can be tapped is at least 48 dp high.
+- Screens are captured at the largest text size Android offers (200%) as well; the home screen
+  stacks a pot's name and value when they no longer fit side by side.
+
+| Home, largest text | Pot, largest text |
+| --- | --- |
+| <img src="composeApp/src/androidHostTest/screenshots/home_pots_large_text.png" width="200" alt="Home screen at the largest text size, with each pot's name above its value"> | <img src="composeApp/src/androidHostTest/screenshots/pot_detail_large_text.png" width="200" alt="Pot screen at the largest text size"> |
+
+## Decisions
+
+The reasons behind the main choices are written down as architecture decision records:
+
+| Record | Decision |
+| --- | --- |
+| [ADR-0001](docs/adr/0001-kotlin-multiplatform-with-a-shared-user-interface.md) | One Kotlin Multiplatform app with a shared user interface |
+| [ADR-0002](docs/adr/0002-mvvm-with-one-state-object-per-screen.md) | MVVM with one state object per screen |
+| [ADR-0003](docs/adr/0003-polling-for-background-work.md) | Follow deposits and orders by polling |
+| [ADR-0004](docs/adr/0004-one-gateway-as-the-backend-address.md) | Talk to the backend through its gateway only |
+| [ADR-0005](docs/adr/0005-a-demo-session-instead-of-sign-in.md) | A demo session instead of sign-in |
+
 ## Requirements
 
 - JDK 21
