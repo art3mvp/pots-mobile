@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w360dp-h800dp-xhdpi")
+@Config(sdk = [35], qualifiers = "w360dp-h1000dp-xhdpi")
 class ComponentGalleryScreenshotTest {
     @Test
     fun lightTheme() = capture(name = "gallery_light", darkTheme = false)

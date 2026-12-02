@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.pots.mobile.designsystem.component.PotsCard
+import dev.pots.mobile.designsystem.component.PotsChoiceCard
 import dev.pots.mobile.designsystem.component.PotsPrimaryButton
 import dev.pots.mobile.designsystem.component.PotsProgressBar
 import dev.pots.mobile.designsystem.component.PotsSecondaryButton
@@ -47,6 +49,15 @@ fun ComponentGallery(modifier: Modifier = Modifier) {
         }
         PotsTextField(value = "250.00", onValueChange = {}, label = "Amount", prefix = "£")
         PotsTextField(value = "", onValueChange = {}, label = "Pot name", error = "Enter a name for your pot")
+        Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PotsChoiceCard(
+                title = "Balanced",
+                description = "A mix of shares and bonds.",
+                selected = true,
+                onSelect = {},
+            )
+            PotsChoiceCard(title = "Cautious", description = null, selected = false, onSelect = {})
+        }
         PotsPrimaryButton(text = "Invest", onClick = {}, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PotsSecondaryButton(text = "Add money", onClick = {})
