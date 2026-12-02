@@ -11,10 +11,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
  * A single-line input with its label above the box, so the label stays readable while typing.
+ * For a screen reader the box is named by its label and says its error.
  *
  * @param error message shown under the field; the field is drawn in the error colour when not null.
  * @param prefix fixed text inside the box before the value, such as a currency symbol.
@@ -37,6 +42,8 @@ fun PotsTextField(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onBackground,
+            // A screen reader gets the label from the box itself, so it is not read twice.
+            modifier = Modifier.semantics { hideFromAccessibility() },
         )
         OutlinedTextField(
             value = value,
@@ -45,7 +52,11 @@ fun PotsTextField(
                 Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp)
-                    .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
+                    .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+                    .semantics {
+                        contentDescription = label
+                        if (error != null) error(error)
+                    },
             enabled = enabled,
             isError = error != null,
             singleLine = true,
@@ -65,7 +76,8 @@ fun PotsTextField(
                 text = error,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 4.dp),
+                // The box already carries the message for a screen reader.
+                modifier = Modifier.padding(top = 4.dp).semantics { hideFromAccessibility() },
             )
         }
     }

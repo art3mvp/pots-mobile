@@ -36,6 +36,10 @@ class PotScreenshotTest {
     fun potDetailInTheDarkTheme() = capture("pot_detail_dark", darkTheme = true) { PotDetail(Samples.potDetail) }
 
     @Test
+    fun potDetailWithTheLargestText() =
+        capture("pot_detail_large_text", fontScale = 2f) { PotDetail(Samples.potDetail) }
+
+    @Test
     fun potDetailOfANewPot() = capture("pot_detail_new_light") { PotDetail(Samples.newPotDetail) }
 
     @Composable

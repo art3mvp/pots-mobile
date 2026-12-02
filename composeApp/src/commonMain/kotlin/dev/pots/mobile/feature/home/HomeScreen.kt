@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -32,6 +33,7 @@ import dev.pots.mobile.designsystem.component.PotsPrimaryButton
 import dev.pots.mobile.designsystem.component.PotsProgressBar
 import dev.pots.mobile.designsystem.component.PotsTextButton
 import dev.pots.mobile.designsystem.component.RiskNotice
+import dev.pots.mobile.domain.model.Pot
 import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.resources.Res
 import dev.pots.mobile.resources.action_settings
@@ -48,6 +50,9 @@ import dev.pots.mobile.ui.LoadingPanel
 import dev.pots.mobile.ui.label
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+
+/** From this text size on, a pot's name and its value no longer fit next to each other. */
+private const val LARGE_TEXT_SCALE = 1.3f
 
 /** The home screen connected to its view model. It reloads every time it comes back into view. */
 @Composable
@@ -194,35 +199,57 @@ private fun PotRow(
             modifier = Modifier.clearAndSetSemantics { contentDescription = description },
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = pot.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = pot.style.label(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = summary.value.format(),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = stringResource(Res.string.home_pot_goal, pot.goal.format()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            // Side by side there is no room for both once the text is large, so they stack.
+            if (LocalDensity.current.fontScale > LARGE_TEXT_SCALE) {
+                PotName(pot)
+                PotValue(summary, Alignment.Start)
+            } else {
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PotName(pot, Modifier.weight(1f))
+                    PotValue(summary, Alignment.End)
                 }
             }
             PotsProgressBar(progress = summary.progress)
         }
+    }
+}
+
+@Composable
+private fun PotName(
+    pot: Pot,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = pot.name,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = pot.style.label(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun PotValue(
+    summary: PotSummary,
+    alignment: Alignment.Horizontal,
+) {
+    Column(horizontalAlignment = alignment) {
+        Text(
+            text = summary.value.format(),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = stringResource(Res.string.home_pot_goal, summary.pot.goal.format()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
