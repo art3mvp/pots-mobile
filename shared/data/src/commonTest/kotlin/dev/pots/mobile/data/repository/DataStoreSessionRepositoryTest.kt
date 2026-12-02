@@ -3,14 +3,13 @@ package dev.pots.mobile.data.repository
 import dev.pots.mobile.domain.model.AccountId
 import dev.pots.mobile.domain.model.CustomerId
 import dev.pots.mobile.domain.model.Session
+import dev.pots.mobile.domain.model.ThemeChoice
+import dev.pots.mobile.domain.repository.SessionRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import okio.FileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 class DataStoreSessionRepositoryTest {
     private val session = Session(CustomerId("c1"), AccountId("a1"))
@@ -42,10 +41,22 @@ class DataStoreSessionRepositoryTest {
             assertNull(repository.session.first())
         }
 
-    /** Every test gets its own file, because a file may only be opened by one store. */
-    @OptIn(ExperimentalUuidApi::class)
-    private fun newRepository(): DataStoreSessionRepository {
-        val file = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "session-${Uuid.random()}.preferences_pb"
-        return DataStoreSessionRepository.create(file.toString())
-    }
+    @Test
+    fun endingTheSessionKeepsTheSettings() =
+        runTest {
+            val storage = newStorage()
+            storage.settings.setTheme(ThemeChoice.DARK)
+            storage.sessions.start(session)
+
+            storage.sessions.end()
+
+            assertEquals(
+                ThemeChoice.DARK,
+                storage.settings.settings
+                    .first()
+                    .theme,
+            )
+        }
+
+    private fun newRepository(): SessionRepository = newStorage().sessions
 }

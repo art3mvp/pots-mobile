@@ -1,7 +1,6 @@
 package dev.pots.mobile.data.repository
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -11,13 +10,12 @@ import dev.pots.mobile.domain.model.Session
 import dev.pots.mobile.domain.repository.SessionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import okio.Path.Companion.toPath
 
 /**
- * [SessionRepository] kept in a preferences file on the device. Only ids are stored: no names,
+ * [SessionRepository] kept in the preferences file of the device. Only ids are stored: no names,
  * no amounts and no credentials.
  */
-class DataStoreSessionRepository internal constructor(
+internal class DataStoreSessionRepository(
     private val store: DataStore<Preferences>,
 ) : SessionRepository {
     override val session: Flow<Session?> =
@@ -35,19 +33,15 @@ class DataStoreSessionRepository internal constructor(
     }
 
     override suspend fun end() {
-        store.edit { it.clear() }
+        // Only the session goes: the settings live in the same file and stay.
+        store.edit { preferences ->
+            preferences.remove(CustomerIdKey)
+            preferences.remove(AccountIdKey)
+        }
     }
 
-    companion object {
-        private val CustomerIdKey = stringPreferencesKey("customer_id")
-        private val AccountIdKey = stringPreferencesKey("account_id")
-
-        /**
-         * Opens the session file. Call it once per file: two stores on the same file corrupt it.
-         *
-         * @param filePath absolute path of the file; its name must end in `.preferences_pb`.
-         */
-        fun create(filePath: String): DataStoreSessionRepository =
-            DataStoreSessionRepository(PreferenceDataStoreFactory.createWithPath { filePath.toPath() })
+    private companion object {
+        val CustomerIdKey = stringPreferencesKey("customer_id")
+        val AccountIdKey = stringPreferencesKey("account_id")
     }
 }
