@@ -19,13 +19,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /**
- * One option of a single choice: a radio button with a title and a line of explanation. The whole
+ * One option of a single choice: a radio button with a title and, if it needs one, a line of
+ * explanation. The whole
  * card is the control. Put the options of one choice in a column with `Modifier.selectableGroup()`.
  */
 @Composable
 fun PotsChoiceCard(
     title: String,
-    description: String,
+    description: String?,
     selected: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
@@ -58,7 +59,13 @@ fun PotsChoiceCard(
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(text = title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
-                Text(text = description, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                if (description != null) {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
