@@ -1,30 +1,35 @@
 package dev.pots.mobile
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import dev.pots.mobile.designsystem.gallery.ComponentGallery
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pots.mobile.designsystem.theme.PotsTheme
+import dev.pots.mobile.feature.welcome.WelcomeRoute
+import dev.pots.mobile.navigation.PotsNavHost
+import dev.pots.mobile.session.AppViewModel
+import dev.pots.mobile.session.SessionState
+import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Root of the user interface shared by Android and iOS. Until the first screens exist it shows the
- * component gallery, so the design system can be reviewed on both platforms.
+ * Root of the user interface shared by Android and iOS. It shows the welcome screen until an
+ * account has been opened on this device, and the account's screens from then on.
  */
 @Composable
-fun App() {
+fun App(viewModel: AppViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
     PotsTheme {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background,
-        ) {
-            ComponentGallery(
-                modifier = Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()),
-            )
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            when (state) {
+                // Reading the session takes a few milliseconds: an empty background avoids a flash.
+                SessionState.Loading -> Box(Modifier.fillMaxSize())
+                SessionState.SignedOut -> WelcomeRoute()
+                is SessionState.Active -> PotsNavHost()
+            }
         }
     }
 }

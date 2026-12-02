@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pots</string>
+
+    <string name="account_type_isa">Stocks and Shares ISA</string>
+    <string name="account_type_isa_description">Tax-free growth. Pay in up to £20,000 each tax year.</string>
+    <string name="account_type_gia">General Investment Account</string>
+    <string name="account_type_gia_description">No limit on what you pay in, and no tax advantage.</string>
+
+    <string name="style_cautious">Cautious</string>
+    <string name="style_balanced">Balanced</string>
+    <string name="style_adventurous">Adventurous</string>
+
+    <string name="failure_offline">We could not reach the server. Check your connection and try again.</string>
+    <string name="failure_unavailable">The service is busy right now. Please try again in a moment.</string>
+    <string name="failure_unexpected">Something went wrong on our side. Please try again.</string>
+    <string name="action_try_again">Try again</string>
+    <string name="state_selected">Selected</string>
+    <string name="state_loading">Loading</string>
+
+    <string name="welcome_title">Give every goal its own pot</string>
+    <string name="welcome_body">Set a goal, pay in from your bank and invest in a few funds. Each pot shows how close you are.</string>
+    <string name="welcome_choose_account">Choose an account</string>
+    <string name="welcome_open_account">Open demo account</string>
+    <string name="welcome_demo_note">Demo mode: there is no sign-in and no real money moves.</string>
+
+    <string name="home_title">Your pots</string>
+    <string name="home_total_label">Total value</string>
+    <string name="home_empty_title">No pots yet</string>
+    <string name="home_empty_body">A pot is money set aside for one goal, like a house deposit or a trip.</string>
+    <string name="home_create_first_pot">Create your first pot</string>
+    <string name="home_create_pot">Create a pot</string>
+    <string name="home_pot_goal">of %1$s goal</string>
+    <string name="home_pot_description">%1$s, %2$s, worth %3$s of a %4$s goal</string>
+
+    <string name="coming_soon_title">Coming next</string>
+    <string name="coming_soon_body">This screen arrives in the next step.</string>
+    <string name="action_back">Back</string>
+</resources>

@@ -1,0 +1,58 @@
+package dev.pots.mobile.di
+
+import dev.pots.mobile.data.Backend
+import dev.pots.mobile.data.localBackendEnvironment
+import dev.pots.mobile.data.repository.DataStoreSessionRepository
+import dev.pots.mobile.domain.BackendEnvironment
+import dev.pots.mobile.domain.repository.AccountRepository
+import dev.pots.mobile.domain.repository.BankSandbox
+import dev.pots.mobile.domain.repository.DepositRepository
+import dev.pots.mobile.domain.repository.OrderRepository
+import dev.pots.mobile.domain.repository.PortfolioRepository
+import dev.pots.mobile.domain.repository.SessionRepository
+import dev.pots.mobile.feature.home.HomeViewModel
+import dev.pots.mobile.feature.welcome.WelcomeViewModel
+import dev.pots.mobile.session.AppViewModel
+import org.koin.core.KoinApplication
+import org.koin.core.context.startKoin
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.KoinAppDeclaration
+import org.koin.dsl.module
+
+/** What only a platform can provide: at the moment, the [SessionFile]. */
+internal expect val platformModule: Module
+
+/**
+ * The backend the app talks to and the repositories on top of it. This is the only place of the
+ * app that knows the data layer: everything else sees the domain's interfaces.
+ */
+fun dataModule(environment: BackendEnvironment = localBackendEnvironment()): Module =
+    module {
+        single { Backend(environment) }
+        single<AccountRepository> { get<Backend>().accounts }
+        single<DepositRepository> { get<Backend>().deposits }
+        single<BankSandbox> { get<Backend>().bank }
+        single<OrderRepository> { get<Backend>().orders }
+        single<PortfolioRepository> { get<Backend>().portfolios }
+        single<SessionRepository> { DataStoreSessionRepository.create(get<SessionFile>().path) }
+    }
+
+/** One view model per screen. */
+val viewModelModule: Module =
+    module {
+        viewModel { AppViewModel(get()) }
+        viewModel { WelcomeViewModel(get(), get()) }
+        viewModel { HomeViewModel(get(), get(), get()) }
+    }
+
+/**
+ * Starts dependency injection. Call it once, before the first screen is shown.
+ *
+ * @param platform extra set-up a platform needs, such as handing over the Android context.
+ */
+fun initKoin(platform: KoinAppDeclaration = {}): KoinApplication =
+    startKoin {
+        platform()
+        modules(platformModule, dataModule(), viewModelModule)
+    }
