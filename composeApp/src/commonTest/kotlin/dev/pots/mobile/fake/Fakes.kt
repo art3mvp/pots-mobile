@@ -5,14 +5,25 @@ import dev.pots.mobile.domain.model.Account
 import dev.pots.mobile.domain.model.AccountId
 import dev.pots.mobile.domain.model.AccountType
 import dev.pots.mobile.domain.model.CustomerId
+import dev.pots.mobile.domain.model.Deposit
+import dev.pots.mobile.domain.model.DepositId
 import dev.pots.mobile.domain.model.IdempotencyKey
+import dev.pots.mobile.domain.model.Instrument
 import dev.pots.mobile.domain.model.InvestmentStyle
+import dev.pots.mobile.domain.model.Order
+import dev.pots.mobile.domain.model.OrderId
+import dev.pots.mobile.domain.model.OrderSide
+import dev.pots.mobile.domain.model.Payment
 import dev.pots.mobile.domain.model.Portfolio
 import dev.pots.mobile.domain.model.Pot
 import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.domain.model.Session
+import dev.pots.mobile.domain.money.Decimal
 import dev.pots.mobile.domain.money.Money
 import dev.pots.mobile.domain.repository.AccountRepository
+import dev.pots.mobile.domain.repository.DepositRepository
+import dev.pots.mobile.domain.repository.InstrumentRepository
+import dev.pots.mobile.domain.repository.OrderRepository
 import dev.pots.mobile.domain.repository.PortfolioRepository
 import dev.pots.mobile.domain.repository.SessionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,13 +55,18 @@ data class OpenAccountCall(
  * Accounts and pots kept in memory.
  *
  * @property failure thrown by every call while it is not null.
+ * @property createPotFailure thrown only by [createPot] while it is not null.
  */
 class FakeAccountRepository(
     var failure: BackendException? = null,
+    var createPotFailure: BackendException? = null,
 ) : AccountRepository {
     val accounts = mutableListOf<Account>()
     val pots = mutableListOf<Pot>()
     val openAccountCalls = mutableListOf<OpenAccountCall>()
+
+    /** The key of every call to [createPot], in order. */
+    val createPotKeys = mutableListOf<IdempotencyKey>()
 
     override suspend fun openAccount(
         customerId: CustomerId,
@@ -80,7 +96,9 @@ class FakeAccountRepository(
         style: InvestmentStyle,
         key: IdempotencyKey,
     ): Pot {
+        createPotKeys += key
         failIfAsked()
+        createPotFailure?.let { throw it }
         return Pot(PotId("pot-${pots.size + 1}"), accountId, name, goal, style).also { pots += it }
     }
 
@@ -113,4 +131,72 @@ class FakePortfolioRepository(
         potId: PotId,
         currency: String,
     ): Money = portfolio(potId).cashIn(currency)
+}
+
+/** Deposits kept in memory, newest first. */
+class FakeDepositRepository(
+    var failure: BackendException? = null,
+) : DepositRepository {
+    val deposits = mutableListOf<Deposit>()
+    val payments = mutableMapOf<DepositId, Payment>()
+
+    override suspend fun requestDeposit(
+        potId: PotId,
+        amount: Money,
+        key: IdempotencyKey,
+    ): Deposit = throw BackendException.Unexpected("Not used by this test")
+
+    override suspend fun deposit(
+        potId: PotId,
+        id: DepositId,
+    ): Deposit {
+        failure?.let { throw it }
+        return deposits.firstOrNull { it.id == id } ?: throw BackendException.NotFound("No deposit $id")
+    }
+
+    override suspend fun deposits(potId: PotId): List<Deposit> {
+        failure?.let { throw it }
+        return deposits.filter { it.potId == potId }
+    }
+
+    override suspend fun payment(depositId: DepositId): Payment? {
+        failure?.let { throw it }
+        return payments[depositId]
+    }
+}
+
+/** Orders kept in memory, newest first. */
+class FakeOrderRepository(
+    var failure: BackendException? = null,
+) : OrderRepository {
+    val orders = mutableListOf<Order>()
+
+    override suspend fun placeOrder(
+        potId: PotId,
+        isin: String,
+        side: OrderSide,
+        quantity: Decimal,
+        key: IdempotencyKey,
+    ): Order = throw BackendException.Unexpected("Not used by this test")
+
+    override suspend fun order(id: OrderId): Order {
+        failure?.let { throw it }
+        return orders.firstOrNull { it.id == id } ?: throw BackendException.NotFound("No order $id")
+    }
+
+    override suspend fun orders(potId: PotId): List<Order> {
+        failure?.let { throw it }
+        return orders.filter { it.potId == potId }
+    }
+}
+
+/** A fixed catalogue. */
+class FakeInstrumentRepository(
+    var instruments: List<Instrument> = emptyList(),
+    var failure: BackendException? = null,
+) : InstrumentRepository {
+    override suspend fun instruments(): List<Instrument> {
+        failure?.let { throw it }
+        return instruments
+    }
 }
