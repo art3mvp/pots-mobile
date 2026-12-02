@@ -32,6 +32,9 @@ class InvestScreenshotTest {
         }
 
     @Test
+    fun buyWithTheLargestText() = capture("invest_buy_large_text", fontScale = 2f) { Invest(Samples.investForm) }
+
+    @Test
     fun placed() = capture("invest_placed_light") { Invest(Samples.orderPlaced) }
 
     @Composable

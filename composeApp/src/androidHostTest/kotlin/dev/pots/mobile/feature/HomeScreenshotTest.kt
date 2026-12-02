@@ -45,6 +45,9 @@ class HomeScreenshotTest {
     fun homeWithPotsInTheDarkTheme() = capture("home_pots_dark", darkTheme = true) { Home(Samples.homeWithPots) }
 
     @Test
+    fun homeWithTheLargestText() = capture("home_pots_large_text", fontScale = 2f) { Home(Samples.homeWithPots) }
+
+    @Test
     fun homeAfterAFailure() = capture("home_failure_light") { Home(HomeUiState.Error(Failure.Unavailable)) }
 
     @Composable
