@@ -20,6 +20,7 @@ import dev.pots.mobile.domain.repository.AccountRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 
@@ -45,6 +46,14 @@ class KtorAccountRepository(
     override suspend fun account(id: AccountId): Account =
         backendCall {
             client.get("v1/accounts/${id.value}").body<AccountDto>().toDomain()
+        }
+
+    override suspend fun accounts(customerId: CustomerId): List<Account> =
+        backendCall {
+            client
+                .get("v1/accounts") { parameter("customerId", customerId.value) }
+                .body<List<AccountDto>>()
+                .map { it.toDomain() }
         }
 
     override suspend fun createPot(

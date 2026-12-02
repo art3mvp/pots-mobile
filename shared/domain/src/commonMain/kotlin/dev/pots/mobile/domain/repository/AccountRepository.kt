@@ -20,6 +20,9 @@ interface AccountRepository {
 
     suspend fun account(id: AccountId): Account
 
+    /** The accounts of a customer, oldest first; empty if the customer has none. */
+    suspend fun accounts(customerId: CustomerId): List<Account>
+
     suspend fun createPot(
         accountId: AccountId,
         name: String,
