@@ -37,6 +37,7 @@ class WelcomeScreenTest {
                     state = state,
                     onSelect = { state = state.copy(selectedType = it) },
                     onOpenAccount = { opened++ },
+                    onOpenSettings = {},
                 )
             }
         }
@@ -62,7 +63,12 @@ class WelcomeScreenTest {
     fun aFailureIsExplainedInWords() {
         host.compose.setContent {
             PotsTheme {
-                WelcomeScreen(state = WelcomeUiState(failure = Failure.Offline), onSelect = {}, onOpenAccount = {})
+                WelcomeScreen(
+                    state = WelcomeUiState(failure = Failure.Offline),
+                    onSelect = {},
+                    onOpenAccount = {},
+                    onOpenSettings = {},
+                )
             }
         }
 

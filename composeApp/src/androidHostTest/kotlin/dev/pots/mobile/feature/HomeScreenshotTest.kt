@@ -21,7 +21,7 @@ class HomeScreenshotTest {
     @Test
     fun welcome() =
         capture("welcome_light") {
-            WelcomeScreen(state = WelcomeUiState(), onSelect = {}, onOpenAccount = {})
+            WelcomeScreen(state = WelcomeUiState(), onSelect = {}, onOpenAccount = {}, onOpenSettings = {})
         }
 
     @Test
@@ -31,6 +31,7 @@ class HomeScreenshotTest {
                 state = WelcomeUiState(selectedType = AccountType.GIA, failure = Failure.Offline),
                 onSelect = {},
                 onOpenAccount = {},
+                onOpenSettings = {},
             )
         }
 
@@ -48,6 +49,6 @@ class HomeScreenshotTest {
 
     @Composable
     private fun Home(state: HomeUiState) {
-        HomeScreen(state = state, onRetry = {}, onCreatePot = {}, onOpenPot = {})
+        HomeScreen(state = state, onRetry = {}, onCreatePot = {}, onOpenPot = {}, onOpenSettings = {})
     }
 }
