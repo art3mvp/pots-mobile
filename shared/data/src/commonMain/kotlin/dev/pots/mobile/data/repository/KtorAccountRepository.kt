@@ -2,6 +2,7 @@ package dev.pots.mobile.data.repository
 
 import dev.pots.mobile.data.remote.AccountDto
 import dev.pots.mobile.data.remote.CreatePotRequestDto
+import dev.pots.mobile.data.remote.IsaAllowanceDto
 import dev.pots.mobile.data.remote.OpenAccountRequestDto
 import dev.pots.mobile.data.remote.PotDto
 import dev.pots.mobile.data.remote.backendCall
@@ -14,6 +15,7 @@ import dev.pots.mobile.domain.model.AccountType
 import dev.pots.mobile.domain.model.CustomerId
 import dev.pots.mobile.domain.model.IdempotencyKey
 import dev.pots.mobile.domain.model.InvestmentStyle
+import dev.pots.mobile.domain.model.IsaAllowance
 import dev.pots.mobile.domain.model.Pot
 import dev.pots.mobile.domain.money.Money
 import dev.pots.mobile.domain.repository.AccountRepository
@@ -54,6 +56,11 @@ class KtorAccountRepository(
                 .get("v1/accounts") { parameter("customerId", customerId.value) }
                 .body<List<AccountDto>>()
                 .map { it.toDomain() }
+        }
+
+    override suspend fun isaAllowance(accountId: AccountId): IsaAllowance =
+        backendCall {
+            client.get("v1/accounts/${accountId.value}/isa-allowance").body<IsaAllowanceDto>().toDomain()
         }
 
     override suspend fun createPot(

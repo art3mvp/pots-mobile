@@ -7,6 +7,7 @@ import dev.pots.mobile.domain.model.AccountType
 import dev.pots.mobile.domain.model.CustomerId
 import dev.pots.mobile.domain.model.IdempotencyKey
 import dev.pots.mobile.domain.model.InvestmentStyle
+import dev.pots.mobile.domain.model.IsaAllowance
 import dev.pots.mobile.domain.model.Pot
 import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.domain.money.Money
@@ -60,6 +61,30 @@ class KtorAccountRepositoryTest {
             assertEquals(listOf(Account(AccountId("a1"), CustomerId("c1"), AccountType.ISA, "GBP")), accounts)
             assertEquals("GET", backend.last.method)
             assertEquals("http://backend.test/v1/accounts?customerId=c1", backend.last.url)
+        }
+
+    @Test
+    fun readsTheIsaAllowance() =
+        runTest {
+            val backend =
+                FakeBackend.answering(
+                    """{"taxYear":"2026/27","limit":{"amount":"20000.00","currency":"GBP"},""" +
+                        """"used":{"amount":"16234.56","currency":"GBP"},""" +
+                        """"remaining":{"amount":"3765.44","currency":"GBP"}}""",
+                )
+
+            val allowance = KtorAccountRepository(backend.client).isaAllowance(AccountId("a1"))
+
+            assertEquals(
+                IsaAllowance(
+                    taxYear = "2026/27",
+                    limit = Money.parse("20000.00", "GBP"),
+                    used = Money.parse("16234.56", "GBP"),
+                    remaining = Money.parse("3765.44", "GBP"),
+                ),
+                allowance,
+            )
+            assertEquals("http://backend.test/v1/accounts/a1/isa-allowance", backend.last.url)
         }
 
     @Test

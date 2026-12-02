@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.feature.createpot.CreatePotRoute
+import dev.pots.mobile.feature.deposit.DepositRoute
 import dev.pots.mobile.feature.home.HomeRoute
 import dev.pots.mobile.feature.potdetail.PotDetailRoute
 import dev.pots.mobile.ui.ComingSoonScreen
@@ -46,8 +47,12 @@ fun PotsNavHost(
                 onInvest = { navController.navigate(InvestRoute(potId)) },
             )
         }
-        composable<DepositRoute> {
-            ComingSoonScreen(onBack = navController::popBackStack)
+        composable<DepositRoute> { entry ->
+            val potId = entry.toRoute<DepositRoute>().potId
+            DepositRoute(
+                viewModel = koinViewModel { parametersOf(PotId(potId)) },
+                onClose = navController::popBackStack,
+            )
         }
         composable<InvestRoute> {
             ComingSoonScreen(onBack = navController::popBackStack)

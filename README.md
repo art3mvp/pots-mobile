@@ -62,6 +62,24 @@ Koin in the `di` package, the only part of the app that knows the data layer.
 | --- | --- | --- | --- | --- |
 | <img src="composeApp/src/androidHostTest/screenshots/welcome_light.png" width="200" alt="Welcome screen with the two account types"> | <img src="composeApp/src/androidHostTest/screenshots/home_pots_light.png" width="200" alt="Home screen with the total value and two pots"> | <img src="composeApp/src/androidHostTest/screenshots/create_pot_light.png" width="200" alt="Form to create a pot"> | <img src="composeApp/src/androidHostTest/screenshots/pot_detail_light.png" width="200" alt="Pot screen with value, investments and activity"> | <img src="composeApp/src/androidHostTest/screenshots/pot_detail_dark.png" width="200" alt="Pot screen in the dark theme"> |
 
+### Paying money in
+
+A deposit is the first journey that the backend finishes in the background, so its screen is a
+small state machine: amount, bank approval, waiting, result.
+
+| Amount | Bank approval | Result |
+| --- | --- | --- |
+| <img src="composeApp/src/androidHostTest/screenshots/deposit_amount_light.png" width="200" alt="Form asking how much to pay in, with the ISA allowance that is left"> | <img src="composeApp/src/androidHostTest/screenshots/deposit_bank_light.png" width="200" alt="Demo Bank asking to approve or decline the payment"> | <img src="composeApp/src/androidHostTest/screenshots/deposit_settled_light.png" width="200" alt="Confirmation that the money is in the pot"> |
+
+- The app asks the backend for the deposit, then polls until the bank has a payment to approve.
+- With a real bank the approval happens in the bank's own app. Here a "Demo Bank" step stands in
+  for it and calls the simulated bank of pots-platform.
+- After the answer the app polls until the deposit is settled or failed. If that takes longer than
+  a minute, or the connection drops, the app stops watching and says the payment is still on its
+  way: the deposit completes on the backend either way and shows up on the pot.
+- For an ISA the form shows what is left of the yearly allowance and stops an amount over it before
+  anything is sent. The backend checks again on every deposit, which is the check that counts.
+
 There is no sign-in yet. Opening the demo account generates a customer id on the device and stores
 it, with the account id, in a DataStore file; nothing else is kept on the device.
 

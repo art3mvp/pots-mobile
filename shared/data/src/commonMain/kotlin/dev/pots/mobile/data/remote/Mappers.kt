@@ -8,6 +8,7 @@ import dev.pots.mobile.domain.model.Deposit
 import dev.pots.mobile.domain.model.DepositId
 import dev.pots.mobile.domain.model.Holding
 import dev.pots.mobile.domain.model.Instrument
+import dev.pots.mobile.domain.model.IsaAllowance
 import dev.pots.mobile.domain.model.Order
 import dev.pots.mobile.domain.model.OrderId
 import dev.pots.mobile.domain.model.Payment
@@ -67,6 +68,14 @@ internal fun OrderDto.toDomain(): Order =
         quantity = understood { Decimal.parse(quantity) },
         dealingDate = understood { LocalDate.parse(dealingDate) },
         status = enumOf(status),
+    )
+
+internal fun IsaAllowanceDto.toDomain(): IsaAllowance =
+    IsaAllowance(
+        taxYear = taxYear,
+        limit = limit.toDomain(),
+        used = used.toDomain(),
+        remaining = remaining.toDomain(),
     )
 
 internal fun InstrumentDto.toDomain(): Instrument =

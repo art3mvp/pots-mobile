@@ -6,6 +6,7 @@ import dev.pots.mobile.domain.model.Deposit
 import dev.pots.mobile.domain.model.DepositId
 import dev.pots.mobile.domain.model.DepositStatus
 import dev.pots.mobile.domain.model.InvestmentStyle
+import dev.pots.mobile.domain.model.IsaAllowance
 import dev.pots.mobile.domain.model.Order
 import dev.pots.mobile.domain.model.OrderId
 import dev.pots.mobile.domain.model.OrderSide
@@ -91,6 +92,8 @@ internal object Samples {
             deposits = emptyList(),
             orders = emptyList(),
         )
+
+    val allowance = IsaAllowance("2026/27", gbp("20000.00"), gbp("19250.00"), gbp("750.00"))
 
     fun gbp(amount: String): Money = Money.parse(amount, "GBP")
 }
