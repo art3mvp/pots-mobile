@@ -16,3 +16,7 @@ xcuserdata
 !*.xcodeproj/project.xcworkspace/
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
+
+# Roborazzi diff images written next to the references when a screenshot test fails
+*_compare.png
+*_actual.png
