@@ -20,3 +20,5 @@ complexity:
     ignoreAnnotated: ['Composable']
     # A view model takes one repository per kind of data its screen shows.
     constructorThreshold: 8
+    # Parameters with a default, such as a polling pace, exist for tests and do not count.
+    ignoreDefaultParameters: true

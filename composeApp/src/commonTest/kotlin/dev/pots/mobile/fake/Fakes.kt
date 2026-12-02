@@ -15,6 +15,7 @@ import dev.pots.mobile.domain.model.IsaAllowance
 import dev.pots.mobile.domain.model.Order
 import dev.pots.mobile.domain.model.OrderId
 import dev.pots.mobile.domain.model.OrderSide
+import dev.pots.mobile.domain.model.OrderStatus
 import dev.pots.mobile.domain.model.Payment
 import dev.pots.mobile.domain.model.Portfolio
 import dev.pots.mobile.domain.model.Pot
@@ -30,6 +31,7 @@ import dev.pots.mobile.domain.repository.OrderRepository
 import dev.pots.mobile.domain.repository.PortfolioRepository
 import dev.pots.mobile.domain.repository.SessionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.LocalDate
 
 /** Session kept in memory. */
 class FakeSessionRepository(
@@ -133,7 +135,12 @@ class FakePortfolioRepository(
 ) : PortfolioRepository {
     val portfolios = mutableMapOf<PotId, Portfolio>()
 
+    /** How many times a portfolio was asked for. */
+    var calls = 0
+        private set
+
     override suspend fun portfolio(potId: PotId): Portfolio {
+        calls++
         failure?.let { throw it }
         return portfolios[potId] ?: Portfolio.empty(potId)
     }
@@ -235,11 +242,26 @@ class FakeBankSandbox(
     }
 }
 
-/** Orders kept in memory, newest first. */
+/** One call to [FakeOrderRepository.placeOrder]. */
+data class PlaceOrderCall(
+    val isin: String,
+    val side: OrderSide,
+    val quantity: Decimal,
+    val key: IdempotencyKey,
+)
+
+/**
+ * Orders kept in memory, newest first.
+ *
+ * @property failure thrown by every call while it is not null.
+ * @property dealingDate the dealing date given to every order placed.
+ */
 class FakeOrderRepository(
     var failure: BackendException? = null,
+    var dealingDate: LocalDate = LocalDate(2026, 12, 3),
 ) : OrderRepository {
     val orders = mutableListOf<Order>()
+    val placeCalls = mutableListOf<PlaceOrderCall>()
 
     override suspend fun placeOrder(
         potId: PotId,
@@ -247,7 +269,22 @@ class FakeOrderRepository(
         side: OrderSide,
         quantity: Decimal,
         key: IdempotencyKey,
-    ): Order = throw BackendException.Unexpected("Not used by this test")
+    ): Order {
+        placeCalls += PlaceOrderCall(isin, side, quantity, key)
+        failure?.let { throw it }
+        val order =
+            Order(OrderId("order-${orders.size + 1}"), potId, isin, side, quantity, dealingDate, OrderStatus.ACCEPTED)
+        orders.add(0, order)
+        return order
+    }
+
+    /** Moves an order to [status], as the backend does when its dealing window closes. */
+    fun complete(
+        id: OrderId,
+        status: OrderStatus,
+    ) {
+        orders.replaceAll { if (it.id == id) it.copy(status = status) else it }
+    }
 
     override suspend fun order(id: OrderId): Order {
         failure?.let { throw it }

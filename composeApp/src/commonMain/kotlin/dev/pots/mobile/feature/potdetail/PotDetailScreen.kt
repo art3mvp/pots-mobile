@@ -21,8 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pots.mobile.designsystem.component.PotsCard
 import dev.pots.mobile.designsystem.component.PotsPrimaryButton
@@ -55,7 +54,10 @@ import kotlin.math.roundToInt
 
 private const val PERCENT = 100
 
-/** The pot screen connected to its view model. It reloads every time it comes back into view. */
+/**
+ * The pot screen connected to its view model. It reloads every time it comes back into view and
+ * stays current for as long as it is.
+ */
 @Composable
 fun PotDetailRoute(
     viewModel: PotDetailViewModel,
@@ -64,7 +66,10 @@ fun PotDetailRoute(
     onInvest: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refresh()
+        onPauseOrDispose { viewModel.pause() }
+    }
     PotDetailScreen(
         state = state,
         onRetry = viewModel::refresh,
