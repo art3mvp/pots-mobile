@@ -31,6 +31,7 @@ import dev.pots.mobile.designsystem.component.PotsPrimaryButton
 import dev.pots.mobile.designsystem.component.PotsSecondaryButton
 import dev.pots.mobile.designsystem.component.PotsTextField
 import dev.pots.mobile.resources.Res
+import dev.pots.mobile.resources.action_back_to_pot
 import dev.pots.mobile.resources.bank_approve
 import dev.pots.mobile.resources.bank_decline
 import dev.pots.mobile.resources.bank_name
@@ -44,7 +45,6 @@ import dev.pots.mobile.resources.deposit_bank_note
 import dev.pots.mobile.resources.deposit_connecting_body
 import dev.pots.mobile.resources.deposit_connecting_title
 import dev.pots.mobile.resources.deposit_continue
-import dev.pots.mobile.resources.deposit_done
 import dev.pots.mobile.resources.deposit_failed_body
 import dev.pots.mobile.resources.deposit_failed_title
 import dev.pots.mobile.resources.deposit_pending_body
@@ -263,7 +263,7 @@ private fun Result(
             )
         }
         PotsPrimaryButton(
-            text = stringResource(Res.string.deposit_done),
+            text = stringResource(Res.string.action_back_to_pot),
             onClick = onClose,
             modifier = Modifier.fillMaxWidth(),
         )

@@ -11,8 +11,8 @@ import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.feature.createpot.CreatePotRoute
 import dev.pots.mobile.feature.deposit.DepositRoute
 import dev.pots.mobile.feature.home.HomeRoute
+import dev.pots.mobile.feature.invest.InvestRoute
 import dev.pots.mobile.feature.potdetail.PotDetailRoute
-import dev.pots.mobile.ui.ComingSoonScreen
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -54,8 +54,12 @@ fun PotsNavHost(
                 onClose = navController::popBackStack,
             )
         }
-        composable<InvestRoute> {
-            ComingSoonScreen(onBack = navController::popBackStack)
+        composable<InvestRoute> { entry ->
+            val potId = entry.toRoute<InvestRoute>().potId
+            InvestRoute(
+                viewModel = koinViewModel { parametersOf(PotId(potId)) },
+                onClose = navController::popBackStack,
+            )
         }
     }
 }

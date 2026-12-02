@@ -33,9 +33,8 @@
     <string name="home_pot_goal">of %1$s goal</string>
     <string name="home_pot_description">%1$s, %2$s, worth %3$s of a %4$s goal</string>
 
-    <string name="coming_soon_title">Coming next</string>
-    <string name="coming_soon_body">This screen arrives in the next step.</string>
     <string name="action_back">Back</string>
+    <string name="action_back_to_pot">Back to your pot</string>
 
     <string name="create_pot_title">Create a pot</string>
     <string name="create_pot_name_label">What are you saving for?</string>
@@ -90,5 +89,25 @@
     <string name="deposit_failed_body">The payment of %1$s was declined. No money has left your bank.</string>
     <string name="deposit_pending_title">Still on its way</string>
     <string name="deposit_pending_body">Your payment of %1$s is taking longer than usual. You will see it on your pot when it arrives.</string>
-    <string name="deposit_done">Back to your pot</string>
+
+    <string name="invest_title">Invest</string>
+    <string name="invest_side_label">What do you want to do?</string>
+    <string name="order_side_buy">Buy</string>
+    <string name="order_side_buy_description">With cash</string>
+    <string name="order_side_sell">Sell</string>
+    <string name="order_side_sell_description">For cash</string>
+    <string name="invest_fund_label">Which fund?</string>
+    <string name="invest_fund_price">About %1$s a unit</string>
+    <string name="invest_fund_price_held">About %1$s a unit. You hold %2$s.</string>
+    <string name="invest_quantity_label">How many units?</string>
+    <string name="invest_quantity_invalid">Enter a number of units greater than zero, with up to 4 decimals.</string>
+    <string name="invest_not_enough_cash">That costs about %1$s, more than the cash in your pot.</string>
+    <string name="invest_not_enough_units">You hold %1$s units of this fund.</string>
+    <string name="invest_estimate">About %1$s at the latest price. The final price is set when the order deals.</string>
+    <string name="invest_dealing">Deals on %1$s. Orders placed before 2 pm UK time on a working day deal that day.</string>
+    <string name="invest_submit">Place order</string>
+    <string name="invest_placed_title">Order placed</string>
+    <string name="invest_placed_buy">Your order to buy %1$s × %2$s deals on %3$s.</string>
+    <string name="invest_placed_sell">Your order to sell %1$s × %2$s deals on %3$s.</string>
+    <string name="invest_placed_note">Your pot shows it as soon as it completes.</string>
 </resources>

@@ -5,6 +5,7 @@ import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.feature.createpot.CreatePotViewModel
 import dev.pots.mobile.feature.deposit.DepositViewModel
 import dev.pots.mobile.feature.home.HomeViewModel
+import dev.pots.mobile.feature.invest.InvestViewModel
 import dev.pots.mobile.feature.potdetail.PotDetailViewModel
 import dev.pots.mobile.feature.welcome.WelcomeViewModel
 import dev.pots.mobile.session.AppViewModel
@@ -43,5 +44,6 @@ class AppModuleTest {
         assertNotNull(koin.get<CreatePotViewModel>())
         assertNotNull(koin.get<PotDetailViewModel> { parametersOf(PotId("p1")) })
         assertNotNull(koin.get<DepositViewModel> { parametersOf(PotId("p1")) })
+        assertNotNull(koin.get<InvestViewModel> { parametersOf(PotId("p1")) })
     }
 }
