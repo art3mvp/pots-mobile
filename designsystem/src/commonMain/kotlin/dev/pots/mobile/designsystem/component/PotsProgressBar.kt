@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 
 private val BarHeight = 8.dp
+private const val TRACK_ALPHA = 0.12f
 
 /**
  * Shows how far a pot is towards its goal.
@@ -25,7 +26,8 @@ fun PotsProgressBar(
         progress = { progress.coerceIn(0f, 1f) },
         modifier = modifier.fillMaxWidth().height(BarHeight),
         color = MaterialTheme.colorScheme.secondary,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        // Translucent, so the track shows on the page background and on a card alike.
+        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = TRACK_ALPHA),
         strokeCap = StrokeCap.Round,
         gapSize = 0.dp,
         drawStopIndicator = {},

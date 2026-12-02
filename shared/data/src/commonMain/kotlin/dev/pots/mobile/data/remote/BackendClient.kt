@@ -50,7 +50,7 @@ internal val BackendJson =
 internal expect fun platformEngine(): HttpClientEngine
 
 /** Creates the HTTP client every repository shares, pointed at the gateway of [environment]. */
-fun createBackendClient(environment: BackendEnvironment): HttpClient =
+internal fun createBackendClient(environment: BackendEnvironment): HttpClient =
     createBackendClient(environment, platformEngine(), retryDelay = 500.milliseconds)
 
 /**

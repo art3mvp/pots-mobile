@@ -51,6 +51,18 @@ class KtorAccountRepositoryTest {
         }
 
     @Test
+    fun listsTheAccountsOfACustomer() =
+        runTest {
+            val backend = FakeBackend.answering("[$accountJson]")
+
+            val accounts = KtorAccountRepository(backend.client).accounts(CustomerId("c1"))
+
+            assertEquals(listOf(Account(AccountId("a1"), CustomerId("c1"), AccountType.ISA, "GBP")), accounts)
+            assertEquals("GET", backend.last.method)
+            assertEquals("http://backend.test/v1/accounts?customerId=c1", backend.last.url)
+        }
+
+    @Test
     fun createsAPotSendingTheGoalAsDecimalText() =
         runTest {
             val backend = FakeBackend.answering(potJson)

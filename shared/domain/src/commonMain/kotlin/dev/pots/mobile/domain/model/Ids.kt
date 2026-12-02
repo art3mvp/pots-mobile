@@ -8,7 +8,13 @@ import kotlin.uuid.Uuid
 @JvmInline
 value class CustomerId(
     val value: String,
-)
+) {
+    companion object {
+        /** A new random id, for a customer the backend has not seen before. */
+        @OptIn(ExperimentalUuidApi::class)
+        fun random(): CustomerId = CustomerId(Uuid.random().toString())
+    }
+}
 
 @JvmInline
 value class AccountId(
