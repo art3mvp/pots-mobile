@@ -6,8 +6,14 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import dev.pots.mobile.domain.model.PotId
+import dev.pots.mobile.feature.createpot.CreatePotRoute
 import dev.pots.mobile.feature.home.HomeRoute
+import dev.pots.mobile.feature.potdetail.PotDetailRoute
 import dev.pots.mobile.ui.ComingSoonScreen
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** Every screen of an open account and how to get from one to another. */
 @Composable
@@ -23,9 +29,27 @@ fun PotsNavHost(
             )
         }
         composable<CreatePotRoute> {
+            CreatePotRoute(
+                onBack = navController::popBackStack,
+                onCreated = { potId ->
+                    // The new pot replaces the form, so "back" from it leads home.
+                    navController.navigate(PotDetailRoute(potId.value)) { popUpTo<HomeRoute>() }
+                },
+            )
+        }
+        composable<PotDetailRoute> { entry ->
+            val potId = entry.toRoute<PotDetailRoute>().potId
+            PotDetailRoute(
+                viewModel = koinViewModel { parametersOf(PotId(potId)) },
+                onBack = navController::popBackStack,
+                onAddMoney = { navController.navigate(DepositRoute(potId)) },
+                onInvest = { navController.navigate(InvestRoute(potId)) },
+            )
+        }
+        composable<DepositRoute> {
             ComingSoonScreen(onBack = navController::popBackStack)
         }
-        composable<PotDetailRoute> {
+        composable<InvestRoute> {
             ComingSoonScreen(onBack = navController::popBackStack)
         }
     }

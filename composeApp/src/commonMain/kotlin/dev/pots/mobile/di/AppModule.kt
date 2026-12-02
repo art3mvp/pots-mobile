@@ -4,13 +4,17 @@ import dev.pots.mobile.data.Backend
 import dev.pots.mobile.data.localBackendEnvironment
 import dev.pots.mobile.data.repository.DataStoreSessionRepository
 import dev.pots.mobile.domain.BackendEnvironment
+import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.domain.repository.AccountRepository
 import dev.pots.mobile.domain.repository.BankSandbox
 import dev.pots.mobile.domain.repository.DepositRepository
+import dev.pots.mobile.domain.repository.InstrumentRepository
 import dev.pots.mobile.domain.repository.OrderRepository
 import dev.pots.mobile.domain.repository.PortfolioRepository
 import dev.pots.mobile.domain.repository.SessionRepository
+import dev.pots.mobile.feature.createpot.CreatePotViewModel
 import dev.pots.mobile.feature.home.HomeViewModel
+import dev.pots.mobile.feature.potdetail.PotDetailViewModel
 import dev.pots.mobile.feature.welcome.WelcomeViewModel
 import dev.pots.mobile.session.AppViewModel
 import org.koin.core.KoinApplication
@@ -35,6 +39,7 @@ fun dataModule(environment: BackendEnvironment = localBackendEnvironment()): Mod
         single<BankSandbox> { get<Backend>().bank }
         single<OrderRepository> { get<Backend>().orders }
         single<PortfolioRepository> { get<Backend>().portfolios }
+        single<InstrumentRepository> { get<Backend>().instruments }
         single<SessionRepository> { DataStoreSessionRepository.create(get<SessionFile>().path) }
     }
 
@@ -44,6 +49,8 @@ val viewModelModule: Module =
         viewModel { AppViewModel(get()) }
         viewModel { WelcomeViewModel(get(), get()) }
         viewModel { HomeViewModel(get(), get(), get()) }
+        viewModel { CreatePotViewModel(get(), get()) }
+        viewModel { (potId: PotId) -> PotDetailViewModel(potId, get(), get(), get(), get(), get(), get()) }
     }
 
 /**

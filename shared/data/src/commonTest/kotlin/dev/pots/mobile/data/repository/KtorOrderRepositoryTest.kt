@@ -64,4 +64,15 @@ class KtorOrderRepositoryTest {
             assertEquals(OrderStatus.FILLED, order.status)
             assertEquals("http://backend.test/v1/orders/o1", backend.last.url)
         }
+
+    @Test
+    fun listsTheOrdersOfAPot() =
+        runTest {
+            val backend = FakeBackend.answering("[${orderJson("FILLED")},${orderJson("ACCEPTED")}]")
+
+            val orders = KtorOrderRepository(backend.client).orders(PotId("p1"))
+
+            assertEquals(listOf(OrderStatus.FILLED, OrderStatus.ACCEPTED), orders.map { it.status })
+            assertEquals("http://backend.test/v1/orders?potId=p1", backend.last.url)
+        }
 }

@@ -81,4 +81,15 @@ class KtorDepositRepositoryTest {
 
             assertNull(KtorDepositRepository(backend.client).payment(DepositId("d1")))
         }
+
+    @Test
+    fun listsTheDepositsOfAPot() =
+        runTest {
+            val backend = FakeBackend.answering("[${depositJson("SETTLED")},${depositJson("REQUESTED")}]")
+
+            val deposits = KtorDepositRepository(backend.client).deposits(PotId("p1"))
+
+            assertEquals(listOf(DepositStatus.SETTLED, DepositStatus.REQUESTED), deposits.map { it.status })
+            assertEquals("http://backend.test/v1/pots/p1/deposits", backend.last.url)
+        }
 }

@@ -7,6 +7,7 @@ import dev.pots.mobile.domain.model.CustomerId
 import dev.pots.mobile.domain.model.Deposit
 import dev.pots.mobile.domain.model.DepositId
 import dev.pots.mobile.domain.model.Holding
+import dev.pots.mobile.domain.model.Instrument
 import dev.pots.mobile.domain.model.Order
 import dev.pots.mobile.domain.model.OrderId
 import dev.pots.mobile.domain.model.Payment
@@ -67,6 +68,9 @@ internal fun OrderDto.toDomain(): Order =
         dealingDate = understood { LocalDate.parse(dealingDate) },
         status = enumOf(status),
     )
+
+internal fun InstrumentDto.toDomain(): Instrument =
+    Instrument(isin = isin, name = name, indicativePrice = indicativePrice.toDomain())
 
 internal fun PortfolioDto.toDomain(): Portfolio =
     Portfolio(

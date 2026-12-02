@@ -15,6 +15,7 @@ import dev.pots.mobile.domain.repository.OrderRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 
@@ -41,5 +42,13 @@ class KtorOrderRepository(
     override suspend fun order(id: OrderId): Order =
         backendCall {
             client.get("v1/orders/${id.value}").body<OrderDto>().toDomain()
+        }
+
+    override suspend fun orders(potId: PotId): List<Order> =
+        backendCall {
+            client
+                .get("v1/orders") { parameter("potId", potId.value) }
+                .body<List<OrderDto>>()
+                .map { it.toDomain() }
         }
 }

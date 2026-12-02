@@ -1,13 +1,17 @@
 package dev.pots.mobile.di
 
 import dev.pots.mobile.domain.BackendEnvironment
+import dev.pots.mobile.domain.model.PotId
+import dev.pots.mobile.feature.createpot.CreatePotViewModel
 import dev.pots.mobile.feature.home.HomeViewModel
+import dev.pots.mobile.feature.potdetail.PotDetailViewModel
 import dev.pots.mobile.feature.welcome.WelcomeViewModel
 import dev.pots.mobile.session.AppViewModel
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
@@ -35,5 +39,7 @@ class AppModuleTest {
         assertNotNull(koin.get<AppViewModel>())
         assertNotNull(koin.get<WelcomeViewModel>())
         assertNotNull(koin.get<HomeViewModel>())
+        assertNotNull(koin.get<CreatePotViewModel>())
+        assertNotNull(koin.get<PotDetailViewModel> { parametersOf(PotId("p1")) })
     }
 }
