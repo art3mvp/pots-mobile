@@ -21,6 +21,8 @@ import dev.pots.mobile.domain.model.Portfolio
 import dev.pots.mobile.domain.model.Pot
 import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.domain.model.Session
+import dev.pots.mobile.domain.model.Settings
+import dev.pots.mobile.domain.model.ThemeChoice
 import dev.pots.mobile.domain.money.Decimal
 import dev.pots.mobile.domain.money.Money
 import dev.pots.mobile.domain.repository.AccountRepository
@@ -30,7 +32,9 @@ import dev.pots.mobile.domain.repository.InstrumentRepository
 import dev.pots.mobile.domain.repository.OrderRepository
 import dev.pots.mobile.domain.repository.PortfolioRepository
 import dev.pots.mobile.domain.repository.SessionRepository
+import dev.pots.mobile.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 
 /** Session kept in memory. */
@@ -45,6 +49,21 @@ class FakeSessionRepository(
 
     override suspend fun end() {
         session.value = null
+    }
+}
+
+/** Settings kept in memory. */
+class FakeSettingsRepository(
+    initial: Settings = Settings(),
+) : SettingsRepository {
+    override val settings = MutableStateFlow(initial)
+
+    override suspend fun setTheme(theme: ThemeChoice) {
+        settings.update { it.copy(theme = theme) }
+    }
+
+    override suspend fun setBackendUrl(url: String?) {
+        settings.update { it.copy(backendUrl = url) }
     }
 }
 

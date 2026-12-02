@@ -1,6 +1,5 @@
 package dev.pots.mobile.data.remote
 
-import dev.pots.mobile.domain.BackendEnvironment
 import dev.pots.mobile.domain.error.BackendException
 import dev.pots.mobile.domain.model.IdempotencyKey
 import io.ktor.client.HttpClient
@@ -9,6 +8,7 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequestBuilder
@@ -19,6 +19,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.ContentConvertException
@@ -49,20 +50,22 @@ internal val BackendJson =
 /** The HTTP engine of the platform: OkHttp on Android, the system's URL loading on iOS. */
 internal expect fun platformEngine(): HttpClientEngine
 
-/** Creates the HTTP client every repository shares, pointed at the gateway of [environment]. */
-internal fun createBackendClient(environment: BackendEnvironment): HttpClient =
-    createBackendClient(environment, platformEngine(), retryDelay = 500.milliseconds)
+/** Creates the HTTP client every repository shares. See the other overload for [baseUrl]. */
+internal fun createBackendClient(baseUrl: suspend () -> String): HttpClient =
+    createBackendClient(baseUrl, platformEngine(), retryDelay = 500.milliseconds)
 
 /**
  * Builds the client on a given engine, so tests can use a fake one.
  *
+ * - [baseUrl] is asked before every request, so the user can point the app at another backend
+ *   without restarting it.
  * - Answers outside 2xx become a [BackendException] built from the backend's problem details.
  * - A request that failed without an answer, or with a gateway error, is sent again up to
  *   [MAX_RETRIES] times. That is safe because it is only done for reads and for writes that
  *   carry an idempotency key.
  */
 internal fun createBackendClient(
-    environment: BackendEnvironment,
+    baseUrl: suspend () -> String,
     engine: HttpClientEngine,
     retryDelay: Duration,
 ): HttpClient =
@@ -83,14 +86,28 @@ internal fun createBackendClient(
             }
             delayMillis { attempt -> retryDelay.inWholeMilliseconds * attempt }
         }
+        install(backendAddress(baseUrl))
         defaultRequest {
-            url(environment.baseUrl + "/")
             contentType(ContentType.Application.Json)
         }
         HttpResponseValidator {
             validateResponse { response ->
                 if (!response.status.isSuccess()) throw response.toBackendException()
             }
+        }
+    }
+
+/**
+ * Sends every request to the gateway at [baseUrl]. Repositories only say the path, such as
+ * `v1/accounts`.
+ */
+private fun backendAddress(baseUrl: suspend () -> String) =
+    createClientPlugin("BackendAddress") {
+        onRequest { request, _ ->
+            val gateway = Url(baseUrl())
+            request.url.protocol = gateway.protocol
+            request.url.host = gateway.host
+            request.url.port = gateway.port
         }
     }
 

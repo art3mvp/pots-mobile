@@ -7,6 +7,7 @@ import dev.pots.mobile.feature.deposit.DepositViewModel
 import dev.pots.mobile.feature.home.HomeViewModel
 import dev.pots.mobile.feature.invest.InvestViewModel
 import dev.pots.mobile.feature.potdetail.PotDetailViewModel
+import dev.pots.mobile.feature.settings.SettingsViewModel
 import dev.pots.mobile.feature.welcome.WelcomeViewModel
 import dev.pots.mobile.session.AppViewModel
 import org.junit.Rule
@@ -32,7 +33,7 @@ class AppModuleTest {
 
     @Test
     fun everyViewModelCanBeBuilt() {
-        val platform = module { single { SessionFile(folder.newFile(SESSION_FILE_NAME).absolutePath) } }
+        val platform = module { single { StorageFile(folder.newFile(STORAGE_FILE_NAME).absolutePath) } }
         val koin =
             koinApplication {
                 modules(platform, dataModule(BackendEnvironment("Test", "http://backend.test")), viewModelModule)
@@ -45,5 +46,6 @@ class AppModuleTest {
         assertNotNull(koin.get<PotDetailViewModel> { parametersOf(PotId("p1")) })
         assertNotNull(koin.get<DepositViewModel> { parametersOf(PotId("p1")) })
         assertNotNull(koin.get<InvestViewModel> { parametersOf(PotId("p1")) })
+        assertNotNull(koin.get<SettingsViewModel>())
     }
 }

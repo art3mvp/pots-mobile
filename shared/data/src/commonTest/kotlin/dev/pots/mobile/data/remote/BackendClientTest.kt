@@ -8,6 +8,7 @@ import dev.pots.mobile.domain.model.AccountType
 import dev.pots.mobile.domain.model.CustomerId
 import dev.pots.mobile.domain.model.IdempotencyKey
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
@@ -16,6 +17,21 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class BackendClientTest {
+    @Test
+    fun theAddressOfTheBackendIsAskedBeforeEveryRequest() =
+        runTest {
+            val backend = FakeBackend.answering("{}")
+
+            backend.client.get("v1/instruments")
+            backend.baseUrl = "https://192.168.1.20:8443"
+            backend.client.get("v1/instruments")
+
+            assertEquals(
+                listOf("http://backend.test/v1/instruments", "https://192.168.1.20:8443/v1/instruments"),
+                backend.received.map { it.url },
+            )
+        }
+
     private val accountJson = """{"id":"a1","customerId":"c1","type":"ISA","currency":"GBP"}"""
 
     @Test

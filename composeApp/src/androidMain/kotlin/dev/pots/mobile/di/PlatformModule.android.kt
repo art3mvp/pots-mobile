@@ -6,5 +6,5 @@ import org.koin.dsl.module
 
 internal actual val platformModule: Module =
     module {
-        single { SessionFile(androidContext().filesDir.resolve(SESSION_FILE_NAME).absolutePath) }
+        single { StorageFile(androidContext().filesDir.resolve(STORAGE_FILE_NAME).absolutePath) }
     }

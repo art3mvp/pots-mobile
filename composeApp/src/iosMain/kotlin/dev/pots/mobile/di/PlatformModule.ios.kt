@@ -9,7 +9,7 @@ import platform.Foundation.NSUserDomainMask
 
 internal actual val platformModule: Module =
     module {
-        single { SessionFile("${documentDirectory()}/$SESSION_FILE_NAME") }
+        single { StorageFile("${documentDirectory()}/$STORAGE_FILE_NAME") }
     }
 
 @OptIn(ExperimentalForeignApi::class)

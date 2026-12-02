@@ -24,11 +24,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pots.mobile.designsystem.component.PotsChoiceCard
 import dev.pots.mobile.designsystem.component.PotsPrimaryButton
+import dev.pots.mobile.designsystem.component.PotsTextButton
 import dev.pots.mobile.designsystem.component.RiskNotice
 import dev.pots.mobile.domain.model.AccountType
 import dev.pots.mobile.resources.Res
 import dev.pots.mobile.resources.account_type_gia_description
 import dev.pots.mobile.resources.account_type_isa_description
+import dev.pots.mobile.resources.action_settings
 import dev.pots.mobile.resources.app_name
 import dev.pots.mobile.resources.welcome_body
 import dev.pots.mobile.resources.welcome_choose_account
@@ -42,9 +44,17 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** The welcome screen connected to its view model. */
 @Composable
-fun WelcomeRoute(viewModel: WelcomeViewModel = koinViewModel()) {
+fun WelcomeRoute(
+    onOpenSettings: () -> Unit,
+    viewModel: WelcomeViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    WelcomeScreen(state = state, onSelect = viewModel::select, onOpenAccount = viewModel::openAccount)
+    WelcomeScreen(
+        state = state,
+        onSelect = viewModel::select,
+        onOpenAccount = viewModel::openAccount,
+        onOpenSettings = onOpenSettings,
+    )
 }
 
 /** First screen of the app: says what it does and opens the demo account. */
@@ -53,6 +63,7 @@ fun WelcomeScreen(
     state: WelcomeUiState,
     onSelect: (AccountType) -> Unit,
     onOpenAccount: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -109,6 +120,7 @@ fun WelcomeScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         RiskNotice()
+        PotsTextButton(text = stringResource(Res.string.action_settings), onClick = onOpenSettings)
     }
 }
 

@@ -24,6 +24,7 @@ class HomeScreenTest {
 
     private var retried = 0
     private var created = 0
+    private var settingsOpened = 0
     private val opened = mutableListOf<PotId>()
 
     @Test
@@ -57,6 +58,15 @@ class HomeScreenTest {
         assertEquals(1, retried)
     }
 
+    @Test
+    fun theSettingsAreReachableEvenWhenTheBackendIsNot() {
+        show(HomeUiState.Error(Failure.Offline))
+
+        host.compose.onNodeWithText("Settings").performClick()
+
+        assertEquals(1, settingsOpened)
+    }
+
     private fun show(state: HomeUiState) {
         host.compose.setContent {
             PotsTheme {
@@ -65,6 +75,7 @@ class HomeScreenTest {
                     onRetry = { retried++ },
                     onCreatePot = { created++ },
                     onOpenPot = { opened += it },
+                    onOpenSettings = { settingsOpened++ },
                 )
             }
         }

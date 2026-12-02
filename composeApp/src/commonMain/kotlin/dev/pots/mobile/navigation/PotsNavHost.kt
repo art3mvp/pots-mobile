@@ -13,6 +13,7 @@ import dev.pots.mobile.feature.deposit.DepositRoute
 import dev.pots.mobile.feature.home.HomeRoute
 import dev.pots.mobile.feature.invest.InvestRoute
 import dev.pots.mobile.feature.potdetail.PotDetailRoute
+import dev.pots.mobile.feature.settings.SettingsRoute
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -27,8 +28,10 @@ fun PotsNavHost(
             HomeRoute(
                 onCreatePot = { navController.navigate(CreatePotRoute) },
                 onOpenPot = { potId -> navController.navigate(PotDetailRoute(potId.value)) },
+                onOpenSettings = { navController.navigate(SettingsRoute) },
             )
         }
+        composable<SettingsRoute> { SettingsRoute(onBack = navController::popBackStack) }
         composable<CreatePotRoute> {
             CreatePotRoute(
                 onBack = navController::popBackStack,

@@ -23,6 +23,7 @@ import dev.pots.mobile.feature.invest.InvestUiState
 import dev.pots.mobile.feature.potdetail.HoldingLine
 import dev.pots.mobile.feature.potdetail.OrderLine
 import dev.pots.mobile.feature.potdetail.PotDetailUiState
+import dev.pots.mobile.feature.settings.SettingsUiState
 import kotlinx.datetime.LocalDate
 
 /** Realistic content for screen tests. */
@@ -120,6 +121,8 @@ internal object Samples {
             order = equityOrder.copy(quantity = Decimal.parse("10"), status = OrderStatus.ACCEPTED),
             instrumentName = equity.name,
         )
+
+    val settings = SettingsUiState(localBackendUrl = "http://10.0.2.2:8080", hasAccount = true)
 
     val allowance = IsaAllowance("2026/27", gbp("20000.00"), gbp("19250.00"), gbp("750.00"))
 

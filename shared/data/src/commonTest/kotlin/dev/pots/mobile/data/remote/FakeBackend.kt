@@ -1,6 +1,5 @@
 package dev.pots.mobile.data.remote
 
-import dev.pots.mobile.domain.BackendEnvironment
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -30,9 +29,12 @@ internal class FakeBackend(
 ) {
     val received = mutableListOf<Received>()
 
+    /** Where the client is told the backend is; a test may change it between requests. */
+    var baseUrl = "http://backend.test"
+
     val client: HttpClient =
         createBackendClient(
-            environment = BackendEnvironment(name = "Test", baseUrl = "http://backend.test"),
+            baseUrl = { baseUrl },
             engine =
                 MockEngine { request ->
                     received +=
