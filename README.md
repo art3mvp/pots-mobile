@@ -97,8 +97,23 @@ small state machine: amount, bank approval, waiting, result.
   while a deposit or an order is unfinished it fetches the pot again, 2 s apart at first and up to
   15 s, and stops when the screen goes out of view.
 
+### Settings
+
+| Settings | Another backend, dark |
+| --- | --- |
+| <img src="composeApp/src/androidHostTest/screenshots/settings_light.png" width="200" alt="Settings: appearance, backend and start over"> | <img src="composeApp/src/androidHostTest/screenshots/settings_backend_dark.png" width="200" alt="Settings in the dark theme with the address of another backend"> |
+
+- **Appearance**: the device's theme, light or dark.
+- **Backend**: the gateway on the development machine by default, or another address. The address
+  is asked before every request, so a change applies at once.
+- **Start over**: forgets the account on the device. Nothing is deleted on the backend.
+
+The settings are reachable from the welcome screen and from the home screen in every state, so a
+backend that cannot be reached can always be changed.
+
 There is no sign-in yet. Opening the demo account generates a customer id on the device and stores
-it, with the account id, in a DataStore file; nothing else is kept on the device.
+it, with the account id, in a DataStore file. The same file holds the settings; nothing else is
+kept on the device. An account lives on one backend, so changing the backend also forgets it.
 
 ## Requirements
 
@@ -117,6 +132,10 @@ Android, on a running emulator or a connected device:
 The app expects the backend's gateway on port 8080 of the development machine. In
 [pots-platform](https://github.com/art3mvp/pots-platform), `deploy/run-local.sh start` starts it.
 Plain HTTP is allowed only in debug builds on Android, and only to the local network on iOS.
+
+On a real phone the development machine is not `localhost`. Start the app, open Settings, choose
+"Another address" and enter the machine's address on the local network, for example
+`192.168.1.20:8080`.
 
 iOS: open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme on a simulator. The build
 compiles the shared Kotlin code through Gradle.
