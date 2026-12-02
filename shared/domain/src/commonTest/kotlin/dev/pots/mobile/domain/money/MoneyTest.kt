@@ -68,4 +68,10 @@ class MoneyTest {
         // 1.5 x 82.15 = 123.225, which rounds up to 123.23.
         assertEquals(Money(12323, "GBP"), Money.of(Decimal.parse("1.5"), Decimal.parse("82.15"), "GBP"))
     }
+
+    @Test
+    fun aPriceTimesUnitsIsWhatTheUnitsAreWorth() {
+        assertEquals(Money.parse("821.40", "GBP"), Money.parse("82.14", "GBP") * Decimal.parse("10"))
+        assertEquals(Money.parse("0.01", "GBP"), Money.parse("82.14", "GBP") * Decimal.parse("0.0001"))
+    }
 }

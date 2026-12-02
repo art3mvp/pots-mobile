@@ -8,6 +8,7 @@ import dev.pots.mobile.domain.model.Deposit
 import dev.pots.mobile.domain.model.DepositId
 import dev.pots.mobile.domain.model.DepositStatus
 import dev.pots.mobile.domain.model.Holding
+import dev.pots.mobile.domain.model.IdempotencyKey
 import dev.pots.mobile.domain.model.Instrument
 import dev.pots.mobile.domain.model.InvestmentStyle
 import dev.pots.mobile.domain.model.Order
@@ -27,13 +28,18 @@ import dev.pots.mobile.fake.FakeOrderRepository
 import dev.pots.mobile.fake.FakePortfolioRepository
 import dev.pots.mobile.fake.FakeSessionRepository
 import dev.pots.mobile.ui.Failure
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.time.Duration.Companion.seconds
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PotDetailViewModelTest : MainDispatcherTest() {
     private val accountId = AccountId("a1")
     private val pot = Pot(PotId("p1"), accountId, "House deposit", gbp("4000.00"), InvestmentStyle.BALANCED)
@@ -150,6 +156,56 @@ class PotDetailViewModelTest : MainDispatcherTest() {
 
             assertEquals(shown, viewModel.state.value)
         }
+
+    @Test
+    fun whileADepositIsOnItsWayTheScreenKeepsItselfCurrent() =
+        runTest(dispatcher) {
+            val key = IdempotencyKey.random()
+            val requested = deposits.requestDeposit(pot.id, gbp("250.00"), key)
+            viewModel.refresh()
+            runCurrent()
+            assertEquals(DepositStatus.REQUESTED, content().deposits.single().status)
+
+            deposits.complete(requested.id, DepositStatus.SETTLED)
+            portfolios.portfolios[pot.id] = Portfolio(pot.id, cash = listOf(gbp("250.00")), holdings = emptyList())
+            advanceTimeBy(3.seconds)
+
+            assertEquals(DepositStatus.SETTLED, content().deposits.single().status)
+            assertEquals(gbp("250.00"), content().cash)
+            // Nothing is unfinished any more, so nothing is left running.
+            advanceUntilIdle()
+        }
+
+    @Test
+    fun anOrderWaitingForItsWindowIsAskedAboutLessAndLessOften() =
+        runTest(dispatcher) {
+            orders.placeOrder(pot.id, equity, OrderSide.BUY, Decimal.parse("1"), IdempotencyKey.random())
+            viewModel.refresh()
+            runCurrent()
+            val before = portfolios.calls
+
+            advanceTimeBy(60.seconds)
+
+            // 2 s, 4 s, 8 s, then every 15 s: at 2, 6, 14, 29, 44 and 59 seconds.
+            assertEquals(6, portfolios.calls - before)
+            viewModel.pause()
+        }
+
+    @Test
+    fun nothingIsAskedOnceTheScreenIsOutOfView() =
+        runTest(dispatcher) {
+            orders.placeOrder(pot.id, equity, OrderSide.BUY, Decimal.parse("1"), IdempotencyKey.random())
+            viewModel.refresh()
+            runCurrent()
+
+            viewModel.pause()
+            val before = portfolios.calls
+            advanceTimeBy(60.seconds)
+
+            assertEquals(before, portfolios.calls)
+        }
+
+    private fun content() = assertIs<PotDetailUiState.Content>(viewModel.state.value)
 
     private fun gbp(amount: String) = Money.parse(amount, "GBP")
 }

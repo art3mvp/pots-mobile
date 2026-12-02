@@ -22,6 +22,16 @@ data class Money(
 
     operator fun minus(other: Money): Money = copy(minorUnits = minorUnits - sameCurrency(other).minorUnits)
 
+    /**
+     * The value of [units] at this price each, rounded half up to the minor unit.
+     *
+     * @throws IllegalArgumentException if this amount is negative: a price never is.
+     */
+    operator fun times(units: Decimal): Money {
+        require(minorUnits >= 0) { "A price must not be negative" }
+        return of(units, Decimal.parse(toDecimalString()), currency)
+    }
+
     override fun compareTo(other: Money): Int = minorUnits.compareTo(sameCurrency(other).minorUnits)
 
     /** The amount as plain decimal text in major units, for example `500.00`: the backend's wire format. */

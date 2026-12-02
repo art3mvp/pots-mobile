@@ -5,6 +5,7 @@ import dev.pots.mobile.domain.model.AccountType
 import dev.pots.mobile.domain.model.Deposit
 import dev.pots.mobile.domain.model.DepositId
 import dev.pots.mobile.domain.model.DepositStatus
+import dev.pots.mobile.domain.model.Instrument
 import dev.pots.mobile.domain.model.InvestmentStyle
 import dev.pots.mobile.domain.model.IsaAllowance
 import dev.pots.mobile.domain.model.Order
@@ -17,6 +18,8 @@ import dev.pots.mobile.domain.money.Decimal
 import dev.pots.mobile.domain.money.Money
 import dev.pots.mobile.feature.home.HomeUiState
 import dev.pots.mobile.feature.home.PotSummary
+import dev.pots.mobile.feature.invest.InstrumentChoice
+import dev.pots.mobile.feature.invest.InvestUiState
 import dev.pots.mobile.feature.potdetail.HoldingLine
 import dev.pots.mobile.feature.potdetail.OrderLine
 import dev.pots.mobile.feature.potdetail.PotDetailUiState
@@ -91,6 +94,31 @@ internal object Samples {
             holdings = emptyList(),
             deposits = emptyList(),
             orders = emptyList(),
+        )
+
+    private val equity = Instrument("IE00B4L5Y983", "Global Equity ETF", gbp("82.14"))
+    private val gilts = Instrument("IE00B1FZS798", "UK Gilts ETF", gbp("131.07"))
+    private val bonds = Instrument("IE00B3F81R35", "Corporate Bond ETF", gbp("104.55"))
+    private val choices =
+        listOf(
+            InstrumentChoice(equity, Decimal.parse("75")),
+            InstrumentChoice(gilts, Decimal.parse("15.79")),
+            InstrumentChoice(bonds, Decimal.Zero),
+        )
+
+    val investForm =
+        InvestUiState.Form(
+            cash = gbp("1250.00"),
+            choices = choices,
+            selected = choices.first(),
+            dealingDate = LocalDate(2026, 12, 3),
+            quantity = "10",
+        )
+
+    val orderPlaced =
+        InvestUiState.Placed(
+            order = equityOrder.copy(quantity = Decimal.parse("10"), status = OrderStatus.ACCEPTED),
+            instrumentName = equity.name,
         )
 
     val allowance = IsaAllowance("2026/27", gbp("20000.00"), gbp("19250.00"), gbp("750.00"))

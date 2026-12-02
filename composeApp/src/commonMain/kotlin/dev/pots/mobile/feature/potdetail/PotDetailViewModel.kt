@@ -9,6 +9,7 @@ import dev.pots.mobile.domain.model.Pot
 import dev.pots.mobile.domain.model.PotId
 import dev.pots.mobile.domain.money.Decimal
 import dev.pots.mobile.domain.money.Money
+import dev.pots.mobile.domain.polling.PollingSchedule
 import dev.pots.mobile.domain.repository.AccountRepository
 import dev.pots.mobile.domain.repository.DepositRepository
 import dev.pots.mobile.domain.repository.InstrumentRepository
@@ -20,12 +21,14 @@ import dev.pots.mobile.ui.toFailure
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * One investment held in the pot.
@@ -68,6 +71,10 @@ sealed interface PotDetailUiState {
     ) : PotDetailUiState {
         /** How far the pot is towards its goal, from 0 to 1. */
         val progress: Float get() = pot.progress(value)
+
+        /** Whether a deposit or an order is still on its way, so the content will change by itself. */
+        val hasUnfinishedWork: Boolean
+            get() = deposits.any { !it.status.isFinal } || orders.any { !it.order.status.isFinal }
     }
 
     data class Error(
@@ -75,7 +82,17 @@ sealed interface PotDetailUiState {
     ) : PotDetailUiState
 }
 
-/** Loads one pot: what it is worth, what it holds and what has happened in it. */
+/**
+ * How often the pot is fetched again while something in it is unfinished. A deposit completes in
+ * seconds, but an order waits for its dealing window, so the pace drops quickly.
+ */
+private val FollowingSchedule = PollingSchedule(initial = 2.seconds, max = 15.seconds)
+
+/**
+ * Loads one pot: what it is worth, what it holds and what has happened in it.
+ *
+ * @param schedule the pace of fetching again while a deposit or an order is unfinished.
+ */
 class PotDetailViewModel(
     private val potId: PotId,
     private val sessions: SessionRepository,
@@ -84,28 +101,42 @@ class PotDetailViewModel(
     private val deposits: DepositRepository,
     private val orders: OrderRepository,
     private val instruments: InstrumentRepository,
+    private val schedule: PollingSchedule = FollowingSchedule,
 ) : ViewModel() {
     private val _state = MutableStateFlow<PotDetailUiState>(PotDetailUiState.Loading)
     val state: StateFlow<PotDetailUiState> = _state.asStateFlow()
 
-    private var loading: Job? = null
+    private var following: Job? = null
 
     /**
-     * Fetches everything again. Content that is already on screen stays there while this runs,
-     * and also if it fails.
+     * Fetches everything, and keeps fetching while a deposit or an order is unfinished, so the
+     * screen shows it completing without the user doing anything. Content that is already on
+     * screen stays there while this runs, and also if it fails. Call [pause] when the screen
+     * goes out of view.
      */
     fun refresh() {
-        if (loading?.isActive == true) return
-        val shown = _state.value
-        if (shown is PotDetailUiState.Error) _state.value = PotDetailUiState.Loading
-        loading =
-            viewModelScope.launch {
-                try {
-                    _state.value = load()
-                } catch (exception: BackendException) {
-                    if (shown !is PotDetailUiState.Content) _state.value = PotDetailUiState.Error(exception.toFailure())
-                }
+        following?.cancel()
+        following = viewModelScope.launch { follow() }
+    }
+
+    /** Stops asking the backend. Nothing is lost: [refresh] picks up where the backend is. */
+    fun pause() {
+        following?.cancel()
+    }
+
+    private suspend fun follow() {
+        var attempt = 0
+        do {
+            if (attempt > 0) delay(schedule.delayBefore(attempt))
+            attempt++
+            val shown = _state.value
+            if (shown is PotDetailUiState.Error) _state.value = PotDetailUiState.Loading
+            try {
+                _state.value = load()
+            } catch (exception: BackendException) {
+                if (shown !is PotDetailUiState.Content) _state.value = PotDetailUiState.Error(exception.toFailure())
             }
+        } while ((_state.value as? PotDetailUiState.Content)?.hasUnfinishedWork == true)
     }
 
     private suspend fun load(): PotDetailUiState.Content =
