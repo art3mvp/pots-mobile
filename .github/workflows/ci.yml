@@ -38,13 +38,14 @@ jobs:
       - name: Unit and screenshot tests
         run: >
           ./gradlew :shared:domain:jvmTest :shared:data:testAndroidHostTest
-          :designsystem:verifyRoborazziAndroidHostTest :architecture-tests:test
+          :designsystem:verifyRoborazziAndroidHostTest :composeApp:verifyRoborazziAndroidHostTest
+          :architecture-tests:test
       - name: Upload screenshot differences
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: screenshot-differences
-          path: designsystem/src/androidHostTest/screenshots/*_compare.png
+          path: "*/src/androidHostTest/screenshots/*_compare.png"
           if-no-files-found: ignore
       - name: Build the Android app
         run: ./gradlew :androidApp:assembleDebug

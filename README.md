@@ -52,6 +52,19 @@ pair meets the WCAG AA contrast ratio.
 The bundled fonts, Source Serif 4 and Open Sans, are used under the SIL Open Font License; the
 licence texts are in `designsystem/licenses`.
 
+## Screens
+
+Every screen is a stateless composable that draws a state object, plus a view model that produces
+it (`Loading`, `Content` or `Error`) from the domain's repositories. Dependencies are wired with
+Koin in the `di` package, the only part of the app that knows the data layer.
+
+| Welcome | Home | Home, dark |
+| --- | --- | --- |
+| <img src="composeApp/src/androidHostTest/screenshots/welcome_light.png" width="220" alt="Welcome screen with the two account types"> | <img src="composeApp/src/androidHostTest/screenshots/home_pots_light.png" width="220" alt="Home screen with the total value and two pots"> | <img src="composeApp/src/androidHostTest/screenshots/home_pots_dark.png" width="220" alt="Home screen in the dark theme"> |
+
+There is no sign-in yet. Opening the demo account generates a customer id on the device and stores
+it, with the account id, in a DataStore file; nothing else is kept on the device.
+
 ## Requirements
 
 - JDK 21
@@ -66,6 +79,10 @@ Android, on a running emulator or a connected device:
 ./gradlew :androidApp:installDebug
 ```
 
+The app expects the backend's gateway on port 8080 of the development machine. In
+[pots-platform](https://github.com/art3mvp/pots-platform), `deploy/run-local.sh start` starts it.
+Plain HTTP is allowed only in debug builds on Android, and only to the local network on iOS.
+
 iOS: open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme on a simulator. The build
 compiles the shared Kotlin code through Gradle.
 
@@ -74,12 +91,14 @@ compiles the shared Kotlin code through Gradle.
 ```sh
 ./gradlew ktlintCheck detekt                                         # code style and static analysis
 ./gradlew :shared:domain:jvmTest :shared:data:testAndroidHostTest    # unit tests on the JVM
-./gradlew :designsystem:verifyRoborazziAndroidHostTest               # screenshot tests against the references
+./gradlew :designsystem:verifyRoborazziAndroidHostTest               # component screenshots against the references
+./gradlew :composeApp:verifyRoborazziAndroidHostTest                 # view model, screen and screen screenshot tests
 ./gradlew :architecture-tests:test                                   # dependency rules between layers
 ./gradlew iosSimulatorArm64Test                                      # unit tests on the iOS simulator (macOS only)
 ```
 
 After an intended visual change, record new reference screenshots with
-`./gradlew :designsystem:recordRoborazziAndroidHostTest` and commit them.
+`./gradlew :designsystem:recordRoborazziAndroidHostTest :composeApp:recordRoborazziAndroidHostTest`
+and commit them.
 
 Continuous integration runs the same checks on Linux and builds and tests the iOS app on macOS.
