@@ -1,0 +1,13 @@
+# Starts the app as on a new device and opens a demo ISA.
+appId: dev.pots.mobile
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Give every goal its own pot"
+- tapOn: "Stocks and Shares ISA"
+- scrollUntilVisible:
+    element: "Open demo account"
+- tapOn: "Open demo account"
+- extendedWaitUntil:
+    visible: "No pots yet"
+    timeout: 15000

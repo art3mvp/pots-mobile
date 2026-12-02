@@ -1,0 +1,17 @@
+# From the home screen without pots: creates one and lands on its screen.
+appId: dev.pots.mobile
+---
+- tapOn: "Create your first pot"
+- tapOn:
+    id: "pot-name"
+- inputText: "House deposit"
+- tapOn:
+    id: "pot-goal"
+- inputText: "25000"
+- scrollUntilVisible:
+    element: "Create pot"
+- tapOn: "Create pot"
+- extendedWaitUntil:
+    visible: "Add money"
+    timeout: 15000
+- assertVisible: "House deposit"

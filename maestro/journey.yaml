@@ -1,0 +1,58 @@
+# The whole journey of a new customer: open an account, create a pot, pay money in with the
+# bank's approval, buy units of a fund and see the order complete.
+#
+# Needs pots-platform running on this machine (deploy/run-local.sh start) and the app installed.
+appId: dev.pots.mobile
+env:
+  # Where the dealing service listens. The flow closes the dealing window itself instead of
+  # waiting for 14:00 London time.
+  DEALING_URL: http://localhost:8083
+tags:
+  - journey
+---
+- runFlow: steps/open-account.yaml
+- runFlow: steps/create-pot.yaml
+
+# Pay £500 in and approve it at the bank.
+- tapOn: "Add money"
+- tapOn:
+    id: "deposit-amount"
+- inputText: "500"
+- tapOn: "Continue to your bank"
+- extendedWaitUntil:
+    visible: "Approve payment"
+    timeout: 30000
+- tapOn: "Approve payment"
+- extendedWaitUntil:
+    visible: ".*Money added.*"
+    timeout: 30000
+- tapOn: "Back to your pot"
+- extendedWaitUntil:
+    visible: ".*£500\\.00.*"
+    timeout: 15000
+
+# Buy 2 units of the first fund.
+- tapOn: "Invest"
+- scrollUntilVisible:
+    element:
+      id: "order-quantity"
+- tapOn:
+    id: "order-quantity"
+- inputText: "2"
+- scrollUntilVisible:
+    element: "Place order"
+- tapOn: "Place order"
+- assertVisible: ".*Order placed.*"
+- tapOn: "Back to your pot"
+- scrollUntilVisible:
+    element: ".*Waiting for the dealing window.*"
+
+# The pot screen follows the order by itself: once the window closes it shows the order as
+# completed and the units as an investment, without leaving the screen.
+- runScript: scripts/close-dealing-windows.js
+- extendedWaitUntil:
+    visible: ".*Completed.*"
+    timeout: 60000
+- scrollUntilVisible:
+    element: ".*2 units.*"
+    direction: UP
