@@ -13,12 +13,26 @@ This is a personal learning project. It is not a real financial product.
 | `androidApp` | Android entry point: the application and its single activity. |
 | `iosApp` | Xcode project: a SwiftUI app that hosts the shared user interface. |
 | `composeApp` | Shared screens, view models and navigation. Builds the `ComposeApp` framework for iOS. |
-| `designsystem` | Theme and reusable components. |
+| `designsystem` | Theme (colours, typography, shapes), reusable components and their screenshot tests. |
 | `shared/domain` | Models and business rules in plain Kotlin, with no framework dependencies. |
 | `shared/data` | Access to the backend. |
 
 `composeApp` depends on `designsystem`, `shared/domain` and `shared/data`. `shared/data` depends on
 `shared/domain`, which depends on nothing.
+
+## Design system
+
+The look is defined once in `designsystem` and used by every screen: a warm palette (cream
+background, dark brown text, soft green for the main action), serif headings over sans-serif body
+text, and a dark variant built from the same colours. A test checks that every text and background
+pair meets the WCAG AA contrast ratio.
+
+| Light | Dark |
+| --- | --- |
+| <img src="designsystem/src/androidHostTest/screenshots/gallery_light.png" width="260" alt="Component gallery, light theme"> | <img src="designsystem/src/androidHostTest/screenshots/gallery_dark.png" width="260" alt="Component gallery, dark theme"> |
+
+The bundled fonts, Source Serif 4 and Open Sans, are used under the SIL Open Font License; the
+licence texts are in `designsystem/licenses`.
 
 ## Requirements
 
@@ -42,7 +56,11 @@ compiles the shared Kotlin code through Gradle.
 ```sh
 ./gradlew ktlintCheck detekt                                         # code style and static analysis
 ./gradlew :shared:domain:jvmTest :shared:data:testAndroidHostTest    # unit tests on the JVM
+./gradlew :designsystem:verifyRoborazziAndroidHostTest               # screenshot tests against the references
 ./gradlew iosSimulatorArm64Test                                      # unit tests on the iOS simulator (macOS only)
 ```
+
+After an intended visual change, record new reference screenshots with
+`./gradlew :designsystem:recordRoborazziAndroidHostTest` and commit them.
 
 Continuous integration runs the same checks on Linux and builds and tests the iOS app on macOS.
