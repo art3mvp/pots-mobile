@@ -3,7 +3,7 @@ package dev.pots.mobile.feature
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -14,6 +14,7 @@ import dev.pots.mobile.feature.deposit.AmountError
 import dev.pots.mobile.feature.deposit.DepositOutcome
 import dev.pots.mobile.feature.deposit.DepositScreen
 import dev.pots.mobile.feature.deposit.DepositUiState
+import dev.pots.mobile.ui.TestTags
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,7 +35,7 @@ class DepositScreenTest {
     fun theAmountCanBeTypedAndSent() {
         show()
 
-        host.compose.onNode(hasSetTextAction()).performTextInput("250")
+        host.compose.onNodeWithTag(TestTags.DEPOSIT_AMOUNT).performTextInput("250")
         host.compose.onNodeWithText("Continue to your bank").performClick()
 
         assertEquals(listOf("amount 250", "submit"), events)

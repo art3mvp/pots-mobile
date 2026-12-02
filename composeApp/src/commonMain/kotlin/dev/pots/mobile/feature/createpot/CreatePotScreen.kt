@@ -44,6 +44,7 @@ import dev.pots.mobile.resources.style_adventurous_description
 import dev.pots.mobile.resources.style_balanced_description
 import dev.pots.mobile.resources.style_cautious_description
 import dev.pots.mobile.ui.BackBar
+import dev.pots.mobile.ui.TestTags
 import dev.pots.mobile.ui.label
 import dev.pots.mobile.ui.message
 import org.jetbrains.compose.resources.stringResource
@@ -112,6 +113,7 @@ private fun CreatePotForm(
         value = state.name,
         onValueChange = onNameChange,
         label = stringResource(Res.string.create_pot_name_label),
+        testTag = TestTags.POT_NAME,
         error = if (state.nameMissing) stringResource(Res.string.create_pot_name_blank) else null,
         enabled = !state.saving,
         keyboardOptions =
@@ -121,6 +123,7 @@ private fun CreatePotForm(
         value = state.goal,
         onValueChange = onGoalChange,
         label = stringResource(Res.string.create_pot_goal_label),
+        testTag = TestTags.POT_GOAL,
         error = if (state.goalInvalid) stringResource(Res.string.create_pot_goal_invalid) else null,
         prefix = "£",
         enabled = !state.saving,

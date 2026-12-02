@@ -56,6 +56,7 @@ import dev.pots.mobile.resources.deposit_tracking_body
 import dev.pots.mobile.resources.deposit_tracking_title
 import dev.pots.mobile.ui.BackBar
 import dev.pots.mobile.ui.Failure
+import dev.pots.mobile.ui.TestTags
 import dev.pots.mobile.ui.message
 import org.jetbrains.compose.resources.stringResource
 
@@ -127,6 +128,7 @@ private fun AmountForm(
             value = state.amount,
             onValueChange = onAmountChange,
             label = stringResource(Res.string.deposit_amount_label),
+            testTag = TestTags.DEPOSIT_AMOUNT,
             error =
                 when (state.error) {
                     AmountError.INVALID -> stringResource(Res.string.deposit_amount_invalid)

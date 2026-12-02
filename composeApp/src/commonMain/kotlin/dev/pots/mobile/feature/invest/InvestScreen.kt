@@ -59,6 +59,7 @@ import dev.pots.mobile.resources.pot_holding_units
 import dev.pots.mobile.ui.BackBar
 import dev.pots.mobile.ui.FailurePanel
 import dev.pots.mobile.ui.LoadingPanel
+import dev.pots.mobile.ui.TestTags
 import dev.pots.mobile.ui.display
 import dev.pots.mobile.ui.message
 import org.jetbrains.compose.resources.stringResource
@@ -142,6 +143,7 @@ private fun OrderForm(
             value = state.quantity,
             onValueChange = onQuantityChange,
             label = stringResource(Res.string.invest_quantity_label),
+            testTag = TestTags.ORDER_QUANTITY,
             error = state.errorMessage(),
             enabled = !state.placing,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
