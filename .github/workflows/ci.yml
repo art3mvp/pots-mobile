@@ -27,8 +27,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Lint
         run: ./gradlew ktlintCheck detekt
-      - name: Unit tests
-        run: ./gradlew :shared:domain:jvmTest :shared:data:testAndroidHostTest
+      - name: Unit and screenshot tests
+        run: >
+          ./gradlew :shared:domain:jvmTest :shared:data:testAndroidHostTest
+          :designsystem:verifyRoborazziAndroidHostTest
+      - name: Upload screenshot differences
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-differences
+          path: designsystem/src/androidHostTest/screenshots/*_compare.png
+          if-no-files-found: ignore
       - name: Build the Android app
         run: ./gradlew :androidApp:assembleDebug
 
