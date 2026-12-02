@@ -2,6 +2,10 @@ name: CI
 
 on:
   push:
+    # Documentation alone cannot break the build.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -24,13 +28,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # By default only the main branch saves the Gradle cache, so every push to a feature
+      # branch would start from nothing. Saving it on every branch makes the second push fast.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - name: Lint
         run: ./gradlew ktlintCheck detekt
       - name: Unit and screenshot tests
         run: >
           ./gradlew :shared:domain:jvmTest :shared:data:testAndroidHostTest
-          :designsystem:verifyRoborazziAndroidHostTest
+          :designsystem:verifyRoborazziAndroidHostTest :architecture-tests:test
       - name: Upload screenshot differences
         if: failure()
         uses: actions/upload-artifact@v4
@@ -44,6 +52,7 @@ jobs:
   ios:
     name: iOS tests and build
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - name: Check out
         run: |
@@ -55,14 +64,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # By default only the main branch saves the Gradle cache, so every push to a feature
+      # branch would start from nothing. Saving it on every branch makes the second push fast.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - name: Cache the Kotlin/Native toolchain
         uses: actions/cache@v4
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+      # Only the modules whose code behaves differently on iOS: the domain (its own decimal
+      # arithmetic) and the data layer (the Darwin HTTP engine). The design system's tests
+      # already run on the JVM, and linking Compose into a native test binary takes minutes.
       - name: Unit tests on the iOS simulator
-        run: ./gradlew iosSimulatorArm64Test
+        run: ./gradlew :shared:domain:iosSimulatorArm64Test :shared:data:iosSimulatorArm64Test
       - name: Build the iOS app
         run: |
           xcodebuild \

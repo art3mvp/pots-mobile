@@ -14,11 +14,29 @@ This is a personal learning project. It is not a real financial product.
 | `iosApp` | Xcode project: a SwiftUI app that hosts the shared user interface. |
 | `composeApp` | Shared screens, view models and navigation. Builds the `ComposeApp` framework for iOS. |
 | `designsystem` | Theme (colours, typography, shapes), reusable components and their screenshot tests. |
-| `shared/domain` | Models and business rules in plain Kotlin, with no framework dependencies. |
-| `shared/data` | Access to the backend. |
+| `shared/domain` | Models (`Money`, `Pot`, `Deposit`, `Order`, `Portfolio`), repository interfaces and rules in plain Kotlin. |
+| `shared/data` | Repository implementations over the backend's REST API with Ktor: DTOs, mapping, errors, retries. |
+| `architecture-tests` | Konsist tests that check the dependency rules between the modules above. |
 
 `composeApp` depends on `designsystem`, `shared/domain` and `shared/data`. `shared/data` depends on
 `shared/domain`, which depends on nothing.
+
+## Talking to the backend
+
+The app reaches every service of pots-platform through its API gateway, so it is configured with
+one base URL. Three things about the backend shape the client:
+
+- **Money is never a floating point number.** The backend sends amounts as decimal text. `Money`
+  holds them as whole minor units (pence), the same way the backend stores them.
+- **Writes are idempotent.** Every `POST` that creates something carries an `Idempotency-Key`.
+  The key is created once per form, so a retry after a timeout or a double tap cannot create a
+  duplicate. That also makes it safe for the HTTP client to repeat a failed request by itself.
+- **Deposits and orders complete in the background.** The backend answers `202 Accepted` and
+  finishes the work through events. `pollUntil` asks again, 1 s apart at first and up to 5 s,
+  until the status is final or the screen goes away.
+
+Errors arrive as problem details (RFC 9457) and are turned into a small set of domain errors
+(`BackendException`), so no screen ever sees an HTTP status or a class of the HTTP library.
 
 ## Design system
 
@@ -57,6 +75,7 @@ compiles the shared Kotlin code through Gradle.
 ./gradlew ktlintCheck detekt                                         # code style and static analysis
 ./gradlew :shared:domain:jvmTest :shared:data:testAndroidHostTest    # unit tests on the JVM
 ./gradlew :designsystem:verifyRoborazziAndroidHostTest               # screenshot tests against the references
+./gradlew :architecture-tests:test                                   # dependency rules between layers
 ./gradlew iosSimulatorArm64Test                                      # unit tests on the iOS simulator (macOS only)
 ```
 

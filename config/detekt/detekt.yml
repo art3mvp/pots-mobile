@@ -4,6 +4,8 @@ naming:
     ignoreAnnotated: ['Composable']
 
 style:
+  ReturnCount:
+    excludeGuardClauses: true
   MagicNumber:
     ignoreAnnotated: ['Composable']
     ignorePropertyDeclaration: true
@@ -12,5 +14,7 @@ style:
     ignoreAnnotated: ['Preview']
 
 complexity:
+  TooManyFunctions:
+    thresholdInFiles: 20
   LongParameterList:
     ignoreAnnotated: ['Composable']

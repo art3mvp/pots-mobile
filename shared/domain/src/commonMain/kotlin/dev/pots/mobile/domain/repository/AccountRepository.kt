@@ -1,0 +1,33 @@
+package dev.pots.mobile.domain.repository
+
+import dev.pots.mobile.domain.model.Account
+import dev.pots.mobile.domain.model.AccountId
+import dev.pots.mobile.domain.model.AccountType
+import dev.pots.mobile.domain.model.CustomerId
+import dev.pots.mobile.domain.model.IdempotencyKey
+import dev.pots.mobile.domain.model.InvestmentStyle
+import dev.pots.mobile.domain.model.Pot
+import dev.pots.mobile.domain.money.Money
+
+/** Accounts and their pots. Every function throws a `BackendException` on failure. */
+interface AccountRepository {
+    suspend fun openAccount(
+        customerId: CustomerId,
+        type: AccountType,
+        currency: String,
+        key: IdempotencyKey,
+    ): Account
+
+    suspend fun account(id: AccountId): Account
+
+    suspend fun createPot(
+        accountId: AccountId,
+        name: String,
+        goal: Money,
+        style: InvestmentStyle,
+        key: IdempotencyKey,
+    ): Pot
+
+    /** The pots of an account, oldest first. */
+    suspend fun pots(accountId: AccountId): List<Pot>
+}
