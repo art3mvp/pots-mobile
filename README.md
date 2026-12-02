@@ -80,6 +80,23 @@ small state machine: amount, bank approval, waiting, result.
 - For an ISA the form shows what is left of the yearly allowance and stops an amount over it before
   anything is sent. The backend checks again on every deposit, which is the check that counts.
 
+### Investing
+
+| Order | Sell, dark | Confirmation |
+| --- | --- | --- |
+| <img src="composeApp/src/androidHostTest/screenshots/invest_buy_light.png" width="200" alt="Order form: buy or sell, the fund, the number of units, an estimate and the dealing date"> | <img src="composeApp/src/androidHostTest/screenshots/invest_sell_error_dark.png" width="200" alt="Order form in the dark theme, refusing to sell more units than the pot holds"> | <img src="composeApp/src/androidHostTest/screenshots/invest_placed_light.png" width="200" alt="Confirmation of an order with its dealing date"> |
+
+- Orders deal once per working day, at 14:00 London time. The form says when an order placed now
+  would deal, with the same rule as the backend (`DealingCalendar`); the confirmation shows the
+  date the backend gave it.
+- The price of an order is only known when it deals, so the form shows an estimate at the latest
+  price and says so.
+- The backend takes any well-formed order. The form checks what the pot can cover first: a buy
+  against its cash at the latest price, a sell against the units it holds.
+- An order can wait hours for its window, so the form does not wait for it. The pot screen does:
+  while a deposit or an order is unfinished it fetches the pot again, 2 s apart at first and up to
+  15 s, and stops when the screen goes out of view.
+
 There is no sign-in yet. Opening the demo account generates a customer id on the device and stores
 it, with the account id, in a DataStore file; nothing else is kept on the device.
 
